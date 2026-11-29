@@ -44,6 +44,8 @@
 
 ## 앱 포장
 
+- 게임이 새로 수집 · 전송하는 데이터가 생기면(분석, 광고 설정, 서버 저장 등) `public/privacy.html`을 함께 고친다.
+
 - Capacitor 8을 쓴다. iOS는 Swift Package Manager(SPM)를 쓰고 CocoaPods는 쓰지 않는다.
 - 앱 ID `com.unicome.sweetorder`, 앱 이름 `SweetOrder` (`capacitor.config.ts`).
 - 웹 코드를 바꾼 뒤 앱에 넣으려면 `npm run ios:sync`(앱용 빌드 + 복사), Xcode 열기는 `npm run ios:open`.

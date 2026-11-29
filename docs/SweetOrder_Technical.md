@@ -41,6 +41,8 @@
 
 - Capacitor 8, 앱 ID `com.unicome.sweetorder`, 앱 이름 SweetOrder. iOS는 SPM(CocoaPods 없음), 최소 iOS 15. 앱은 세로 화면만 쓴다(iPad는 전체 화면 고정). 앱에는 게임 파일만 넣는다(`npm run build:app` → `dist-app/`, 가이드 · 보관 그림 · 보관 음악 · 웹 아이콘 제외). → [Worklog: Capacitor iOS 설정](Worklog.md#capacitor-ios-설정-2026-11-29)
 - Android도 같은 앱 ID · 이름, 세로 고정, 같은 아이콘(적응형 아이콘, 배경 `#FCD2E5`). minSdk 24, target 36. → [Worklog: Capacitor Android 설정](Worklog.md#capacitor-android-설정-2026-11-29)
+- 시작 화면: 아이콘과 같은 분홍(`#FCD2E5`) 바탕 가운데 도넛. Android 12 이상은 시스템이 앱 아이콘 + 같은 배경색으로 그린다. → [Worklog: 시작 화면 · 개인정보처리방침](Worklog.md#시작-화면--개인정보처리방침-2026-11-29)
+- 개인정보처리방침: `public/privacy.html` → https://unicome82.github.io/sweetorder/privacy.html (웹에만, 앱 빌드에는 없음). 운영자 이름 "SweetOrder 개발자", 문의는 계정 이메일. → 같은 기록
 - 테스트 설정은 끄고, 가짜 광고 · 결제(`FAKE_MONETIZATION_FOR_TESTING`)만 10단계 전까지 켜 둔다. → 같은 기록
 
 **사운드 (Android)**
