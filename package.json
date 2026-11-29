@@ -1,8 +1,11 @@
 {
-  "name": "donut-puzzle-game",
+  "name": "sweet-order",
   "private": true,
   "version": "0.1.0",
   "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
   "scripts": {
     "dev": "vite --host 0.0.0.0",
     "build": "npm run typecheck && vite build",

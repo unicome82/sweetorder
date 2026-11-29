@@ -1,4 +1,4 @@
-name: Deploy Donut Puzzle
+name: Deploy SweetOrder
 on:
   push:
     branches: [main, feature/playable-levels]

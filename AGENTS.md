@@ -1,0 +1,65 @@
+# SweetOrder 작업 지침
+
+이 파일이 원본이다. `CLAUDE.md`는 이 파일을 불러오기만 한다.
+
+## 답변
+
+- 답변은 한국어로 한다. 용어는 쉽게 풀어 쓴다.
+
+## 배포
+
+- PR 없이 `main`에 바로 올린다. `main`에 올리면 GitHub Pages로 배포된다(`.github/workflows/deploy.yml`).
+- 올리기 전에 `npm run lint`, `npm test`, `npm run build`를 모두 통과시킨다.
+
+## 문서
+
+- 결정한 사항은 `docs/SweetOrder_Technical.md`("현재 결정 요약")에 적는다.
+- 점검 · 실험 · 진행 경과는 `docs/Worklog.md`에 날짜와 함께 날짜순으로 적는다.
+- 수익화 작업은 `docs/Monetization_Plan.md`의 구현 단계 표를 기준으로 한다.
+
+## 스테이지
+
+- 이미 출시한 스테이지는 직접 고치지 않는다. 바꿀 때는 `revision`을 올려서만 바꾼다. 스테이지 ID는 영구 고정이다.
+- 생성기(`scripts/generate-stages.mjs`) · 엔진(`src/game/engine.ts`) · `src/game/constants.ts` · 디저트 순서(`DONUT_TYPES`)를 바꾸면 `npm run stages:verify`를 실행한다.
+
+## 이름
+
+- 코드 이름 `Donut*`(`DonutType`, `DonutQueue`, `components/Donut/` 등)과 스테이지 데이터 키 `donutTypes`는 그대로 둔다.
+- 화면과 문서에 쓰는 게임 이름은 SweetOrder다.
+
+## 테스트 설정
+
+- `src/game/constants.ts`의 `FEATURE_PREVIEW_FOR_TESTING`, `BONUS_AT_STAGE_00_FOR_TESTING`은 출시 전에 `false`로 바꾼다. 지금은 켜 둔다.
+
+## iOS 사운드
+
+- `docs/Worklog.md`의 "사운드 — 앱 복귀" 결정을 따른다.
+  - 배경음악은 기본 재생기(audio 요소)로 튼다.
+  - 음악 볼륨은 켜기/끄기만 둔다(iOS가 볼륨 조절을 무시함).
+  - 효과음은 3배로 키운다.
+  - 백그라운드로 가면 효과음 엔진은 닫지 않고 무음만 하고, 돌아오면 같은 엔진을 다시 켠다.
+
+## 앱 포장
+
+- Capacitor 8을 쓴다. iOS는 Swift Package Manager(SPM)를 쓰고 CocoaPods는 쓰지 않는다.
+- 개발 맥은 Intel + Xcode 26.3이다.
+
+## 폴더 구조
+
+| 위치 | 역할 |
+|---|---|
+| `src/game/` | 게임 규칙: 엔진, 상태 전이(reducer), 타입, 상수, 하트 · 아이템 · 시간 계산 |
+| `src/game/stages/` | 스테이지 데이터와 일정. `chunks/` · `solutions/`에 100개씩 저장 |
+| `src/monetization/` | 광고 · 패스 · 결제 연결층 (지금은 가짜 버전) |
+| `src/components/` | 게임 화면 조각 (대기열, 트레이, 주문판, 팝업 등) |
+| `src/pages/` | 화면 단위: 시작, 스테이지 선택, 게임 |
+| `src/app/` | 앱 뼈대: 화면 전환, 그림 미리 불러오기, 화면 크기 처리 |
+| `src/hooks/` | 게임 세션 · 시계 같은 React hook |
+| `src/effects/` | 소리, 진동, 연출 타이밍 |
+| `src/i18n/` | 한국어 · 영어 문구와 언어 선택 |
+| `src/styles/` | SCSS · CSS 스타일 |
+| `src/assets/` | 그림 · 음악 · 글꼴. `menu-archive/` · `music-archive/`는 지금 게임에서 안 쓰는 보관본(가이드 페이지에서만 보여 줌) |
+| `src/Guide.tsx`, `guide/` | 그림 · 음악을 모아 보는 가이드 페이지 |
+| `scripts/` | 스테이지 생성기 |
+| `public/` | 아이콘 등 그대로 복사되는 파일 |
+| `docs/` | 기획 · 설계 · 작업 기록 · 수익화 문서 |

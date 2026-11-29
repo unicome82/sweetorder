@@ -79,7 +79,6 @@ export async function loadAllStages(): Promise<StageDefinition[]> {
 export const stageDifficulty = (id: number): StageDifficulty => difficultyForStage(id);
 
 export const authoredStages = [stage01];
-export const stageNames: Record<number, string> = { 1: '처음 한 입', 2: '달콤한 리듬', 3: '새로운 맛', 4: '차곡차곡', 5: '도넛 마스터' };
 // The bonus stage in play; its dessert is drawn when it appears.
 let bonusStage: StageDefinition | undefined;
 export function prepareBonusStage(type: DonutType): StageDefinition {
