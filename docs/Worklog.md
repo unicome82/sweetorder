@@ -271,3 +271,23 @@
 - 실기기 결과 (7차): 복귀 후 효과음이 잠깐 안 들림 (엔진을 새로 켜는 시간).
 - 8차 수정 (iOS): 숨길 때 효과음 엔진을 닫지 않고 무음만 한다 ("삐"의 원인이던 음악 경로는 이미 분리됨). 돌아오면 같은 엔진을 터치 없이 바로 다시 켠다. 안 켜지면 다음 터치에서 다시 시도하고, 0.6초 넘게 응답이 없으면 그 터치에서 새로 만든다. "삐" · 지지직이 다시 나면 7차 방식으로 되돌린다.
 - 실기기 결과 (8차): 홈 화면 앱은 정상 (복귀 후 효과음 바로 나옴). 사파리는 복귀 후 효과음이 안 돌아옴 → 사파리로 플레이할 일이 없어 **그대로 두기로 함** (2026-11-26). 앱 출시(Capacitor) 후 다시 확인한다.
+
+## Capacitor iOS 설정 (2026-11-29)
+
+수익화 9단계(앱 포장) 중 iOS 설치 · 설정. Android는 아직.
+
+- 테스트 설정 끔: `UNLOCK_ALL_STAGES_FOR_TESTING`, `FEATURE_PREVIEW_FOR_TESTING`, `BONUS_AT_STAGE_00_FOR_TESTING` → `false`. `FAKE_MONETIZATION_FOR_TESTING`은 10단계(실제 광고 · 결제) 전까지 `true`로 둔다.
+  - 끄자 `extras.test.ts`의 한 테스트가 실패했다. 미리보기가 켜져 있을 때는 26번을 쓰다가 꺼지자 25번(보상 없음)을 써서다. 보상이 있는 첫 스테이지를 찾게 테스트만 고쳤다.
+- Capacitor 8.6.3 (`@capacitor/core`, `@capacitor/ios`, `@capacitor/cli`). 앱 ID `com.unicome.sweetorder`, 앱 이름 SweetOrder, 최소 iOS 15.
+- iOS 패키지는 SPM (`npx cap add ios --packagemanager SPM`). CocoaPods 없음. `capacitor-swift-pm` 8.6.3을 받는 것까지 확인.
+- 손으로 고친 iOS 설정 (`ios/App/App/Info.plist`):
+  - 화면 방향: iPhone은 세로만, iPad는 세로 · 거꾸로 세로만. `UIRequiresFullScreen` = true (iPad 화면 나누기 끔. 세로 전용 앱이 iPad 심사를 통과하려면 필요).
+- 앱 아이콘: 웹 홈 화면 아이콘(`public/apple-touch-icon.png`, 180×180)을 1024×1024로 키워 `AppIcon`에 넣었다. 원본이 작아 조금 흐리다. 스토어 제출 전에 1024 원본으로 바꾼다.
+- 시작 화면(`Splash`)은 아직 Capacitor 기본 로고다.
+- 앱용 빌드를 따로 만들었다: `npm run build:app`(`vite --mode app`) → `dist-app/`. 가이드 페이지, 보관 그림 · 음악, `public/`의 웹 아이콘이 빠진다(약 34MB → 29MB). 보관 파일이 앱 빌드에 없는 것을 파일 내용 비교로 확인. 웹 배포(`dist/`)는 그대로.
+- 명령: `npm run ios:sync`(앱용 빌드 + 복사), `npm run ios:open`(Xcode 열기). lint는 `ios/`, `dist-app/`을 건너뛴다.
+- 웹 쪽 홈 화면 앱 보정(`standaloneViewport.ts`, `display-mode: standalone` CSS)은 앱 안에서는 동작하지 않는다. 앱은 화면 전체를 쓰므로 문제없을 것으로 보지만 실기기 확인 필요.
+- Xcode 26.3에 iOS 26.2 플랫폼이 없어 빌드가 안 됐다. `xcodebuild -downloadPlatform iOS`로 받았다(약 8GB).
+- 받은 시뮬레이터는 iOS 26.3.1. iPhone 17 시뮬레이터에서 빌드 성공, 앱이 켜지고 첫 실행 화면(모드 선택)까지 정상으로 나온다. 앱 크기(Debug)는 약 34MB.
+- 시뮬레이터에서 모드 선택 버튼의 이모지(`⏱️` 등)가 `?` 상자로 보였다. 시뮬레이터 글꼴 문제로 보이며 실기기에서 확인한다.
+- 이 맥(Intel 4코어)에서는 시뮬레이터가 켜져 있으면 CPU가 부족해 일부 테스트가 5초 제한에 걸린다. 테스트는 시뮬레이터를 끄고 돌린다(`xcrun simctl shutdown all`).

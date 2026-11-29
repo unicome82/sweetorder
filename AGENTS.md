@@ -29,7 +29,8 @@
 
 ## 테스트 설정
 
-- `src/game/constants.ts`의 `FEATURE_PREVIEW_FOR_TESTING`, `BONUS_AT_STAGE_00_FOR_TESTING`은 출시 전에 `false`로 바꾼다. 지금은 켜 둔다.
+- `src/game/constants.ts`의 테스트 설정 `UNLOCK_ALL_STAGES_FOR_TESTING`, `FEATURE_PREVIEW_FOR_TESTING`, `BONUS_AT_STAGE_00_FOR_TESTING`, `UNLIMITED_HEARTS_FOR_TESTING`은 `false`로 둔다(2026-11-29에 끔).
+- `FAKE_MONETIZATION_FOR_TESTING`은 실제 광고 · 결제를 붙이는 10단계 전까지 `true`로 둔다. 출시 전에는 반드시 `false`.
 
 ## iOS 사운드
 
@@ -42,6 +43,10 @@
 ## 앱 포장
 
 - Capacitor 8을 쓴다. iOS는 Swift Package Manager(SPM)를 쓰고 CocoaPods는 쓰지 않는다.
+- 앱 ID `com.unicome.sweetorder`, 앱 이름 `SweetOrder` (`capacitor.config.ts`).
+- 웹 코드를 바꾼 뒤 앱에 넣으려면 `npm run ios:sync`(앱용 빌드 + 복사), Xcode 열기는 `npm run ios:open`.
+- 앱에는 게임에 필요한 파일만 넣는다. 앱용 빌드(`npm run build:app`, `vite --mode app`, 결과는 `dist-app/`)는 가이드 페이지 · 보관 그림 · 보관 음악 · `public/`의 웹 아이콘을 뺀다. 게임 코드에서 가이드나 보관 폴더를 불러오지 않는다.
+- `ios/` 안에서 손으로 고친 설정(Info.plist의 세로 고정 등)은 `docs/Worklog.md`에 적는다. `ios/App/App/public`과 `ios/App/CapApp-SPM/Package.swift`는 Capacitor가 다시 만드므로 고치지 않는다.
 - 개발 맥은 Intel + Xcode 26.3이다.
 
 ## 폴더 구조
@@ -58,8 +63,9 @@
 | `src/effects/` | 소리, 진동, 연출 타이밍 |
 | `src/i18n/` | 한국어 · 영어 문구와 언어 선택 |
 | `src/styles/` | SCSS · CSS 스타일 |
-| `src/assets/` | 그림 · 음악 · 글꼴. `menu-archive/` · `music-archive/`는 지금 게임에서 안 쓰는 보관본(가이드 페이지에서만 보여 줌) |
+| `src/assets/` | 그림 · 음악 · 글꼴. `menu-archive/` · `music-archive/`는 지금 게임에서 안 쓰는 보관본(가이드 페이지에서만 보여 줌, 앱에는 안 들어감) |
 | `src/Guide.tsx`, `guide/` | 그림 · 음악을 모아 보는 가이드 페이지 |
 | `scripts/` | 스테이지 생성기 |
 | `public/` | 아이콘 등 그대로 복사되는 파일 |
+| `ios/` | Capacitor가 만든 iOS 앱 프로젝트 (Xcode로 엶) |
 | `docs/` | 기획 · 설계 · 작업 기록 · 수익화 문서 |

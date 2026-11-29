@@ -14,6 +14,17 @@ npm test           # 테스트 (스테이지는 1~200번과 일부 표본만 재
 npm run build      # 타입 검사 + 배포용 빌드 (dist/)
 ```
 
+## iOS 앱 (Capacitor)
+
+Capacitor 8로 감싸고, iOS는 Swift Package Manager를 씁니다(CocoaPods 필요 없음). Xcode가 필요합니다.
+
+```sh
+npm run ios:sync   # 앱용 빌드(dist-app/) 후 ios/ 프로젝트에 복사
+npm run ios:open   # Xcode에서 열기 → 기기나 시뮬레이터를 골라 실행
+```
+
+앱용 빌드(`npm run build:app`)에는 게임에 필요한 파일만 들어갑니다. 가이드 페이지, 보관 그림 · 음악(`menu-archive/`, `music-archive/`), 웹 전용 아이콘(`public/`)은 빠집니다. 웹 배포용 `npm run build`(`dist/`)에는 가이드가 그대로 있습니다.
+
 ## 문서 (`docs/`)
 
 | 문서 | 역할 |

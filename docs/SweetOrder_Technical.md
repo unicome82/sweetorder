@@ -37,6 +37,11 @@
 
 - 배경음악은 기본 재생기(audio 요소), 음악 볼륨은 켜기/끄기만, 효과음은 3배. 백그라운드로 가면 효과음 엔진은 닫지 않고 무음만 하고, 돌아오면 같은 엔진을 다시 켠다. 사파리에서 복귀 후 효과음이 안 돌아오는 문제는 그대로 두고 앱 출시 후 다시 확인한다. → [Worklog: 사운드 — 앱 복귀](Worklog.md#사운드--앱-복귀-2026-11-26)
 
+**앱 포장**
+
+- Capacitor 8, 앱 ID `com.unicome.sweetorder`, 앱 이름 SweetOrder. iOS는 SPM(CocoaPods 없음), 최소 iOS 15. 앱은 세로 화면만 쓴다(iPad는 전체 화면 고정). 앱에는 게임 파일만 넣는다(`npm run build:app` → `dist-app/`, 가이드 · 보관 그림 · 보관 음악 · 웹 아이콘 제외). → [Worklog: Capacitor iOS 설정](Worklog.md#capacitor-ios-설정-2026-11-29)
+- 테스트 설정은 끄고, 가짜 광고 · 결제(`FAKE_MONETIZATION_FOR_TESTING`)만 10단계 전까지 켜 둔다. → 같은 기록
+
 **저장 키 참고**: 10장의 `donut-puzzle:*` 키는 처음 설계다. 실제 코드는 `sweet-order-*` 키를 쓴다.
 
 ## 1. 목표와 기술 선택

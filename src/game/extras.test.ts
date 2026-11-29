@@ -145,7 +145,10 @@ describe('보상 칸', () => {
   });
 
   it('트레이를 쓰지 않고, 트레이가 가득해도 맨 앞에 있으면 받을 수 있다', async () => {
-    const stage = await loadStage(real(REWARDS_FROM_STAGE));
+    // Only some stages carry a reward, so take the first ordinary one that does.
+    let id = real(REWARDS_FROM_STAGE);
+    while (isFeaturePreviewStage(id) || !rewardFor(id)) id += 1;
+    const stage = await loadStage(id);
     const spot = rewardSpot({ queues: stage.queues } as GameState)!;
     const queues = stage.queues.map((queue, column) => column === spot.column ? queue.slice(spot.index) : queue);
     const full = { ...createGame(stage), queues, tray: Array.from({ length: stage.trayCapacity }, (_, i) => ({ id: `t${i}`, type: stage.donutTypes[0]! })) };

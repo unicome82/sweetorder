@@ -14,14 +14,20 @@
     "lint": "eslint .",
     "test": "vitest run",
     "stages:generate": "node scripts/generate-stages.mjs",
-    "stages:verify": "STAGES_FULL=1 vitest run src/game/engine.test.ts"
+    "stages:verify": "STAGES_FULL=1 vitest run src/game/engine.test.ts",
+    "build:app": "npm run typecheck && vite build --mode app",
+    "ios:sync": "npm run build:app && cap sync ios",
+    "ios:open": "cap open ios"
   },
   "dependencies": {
+    "@capacitor/core": "^8.6.3",
+    "@capacitor/ios": "^8.6.3",
     "@fontsource/jua": "^5.3.0",
     "react": "^19.2.0",
     "react-dom": "^19.2.0"
   },
   "devDependencies": {
+    "@capacitor/cli": "^8.6.3",
     "@eslint/js": "^9.39.0",
     "@types/node": "^24.0.0",
     "@types/react": "^19.2.0",
