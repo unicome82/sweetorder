@@ -260,10 +260,15 @@ const minimumGap: Partial<Record<SoundName, number>> = { select: 0.035, denied: 
 
 const isIOS = typeof navigator !== 'undefined'
   && (/iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1));
+const isAndroid = typeof navigator !== 'undefined' && /Android/.test(navigator.userAgent);
 // On iOS, music routed through Web Audio beeps when a home-screen app goes to the background (its last fragment
-// repeats as the app is frozen), so the music plays as a plain media element there. iOS ignores a media element's
-// volume, so the music can only be on or off: popups pause it instead of fading it.
-export const musicVolumeAdjustable = !isIOS;
+// repeats as the app is frozen), so the music plays as a plain media element there. On Android, routed music
+// stutters when the device is busy, so it plays as a plain element there too.
+const nativeMusic = isIOS || isAndroid;
+// Native music is only on or off, and pauses under popups instead of fading. iOS ignores a media element's volume
+// anyway; Android follows iOS so both apps behave the same (it does apply the element volume, keeping the balance
+// with the effects, so it needs no effects boost).
+export const musicVolumeAdjustable = !nativeMusic;
 // That native music plays at full level, about 3.7 times louder against the effects than the routed mix
 // elsewhere (0.45 of the master level against 0.8 for effects). On iOS the effects, alone on Web Audio,
 // get louder instead to keep the balance; the limiter catches peaks where several overlap.
@@ -395,7 +400,7 @@ function startMusic(context: AudioContext) {
   // Rebuilt after the app was in the background: carry on where the track was.
   if (musicResume?.scene === scene) music.currentTime = musicResume.time;
   musicResume = undefined;
-  if (!musicVolumeAdjustable) return;
+  if (nativeMusic) return;
   try {
     moodGain = context.createGain();
     moodGain.gain.value = mood === 'muted' ? 0 : 1;
@@ -424,9 +429,9 @@ function fadeIn() {
   awake = true;
   const now = audio.currentTime;
   wake.gain.cancelScheduledValues(now);
-  // Only routed music needs the fade; native music (iOS) leaves effects alone on Web Audio, and fading them would
-  // swallow the tap that brought audio back.
-  if (!musicVolumeAdjustable) {
+  // Only routed music needs the fade; native music (iOS, Android) leaves effects alone on Web Audio, and fading them
+  // would swallow the tap that brought audio back.
+  if (nativeMusic) {
     wake.gain.setValueAtTime(1, now);
     releaseMusic();
     syncMusic();
@@ -459,6 +464,9 @@ function onHide() {
   clearTimeout(musicTimer);
   // The context stays open (only silenced), so effects can come back the moment the app does. Closing it was for the
   // iOS beep, which came from music routed through Web Audio; music plays natively there now.
+  // Android's WebView drops a backgrounded context's output yet still reports it running, so it would stay silent on
+  // return: suspend it here, and the return resumes it (onVisibility), which opens the output again.
+  if (isAndroid && audio?.state === 'running') void audio.suspend().catch(() => undefined);
   syncMusic();
 }
 

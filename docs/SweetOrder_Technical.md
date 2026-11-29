@@ -43,6 +43,10 @@
 - Android도 같은 앱 ID · 이름, 세로 고정, 같은 아이콘(적응형 아이콘, 배경 `#FBD3E9`). minSdk 24, target 36. → [Worklog: Capacitor Android 설정](Worklog.md#capacitor-android-설정-2026-11-29)
 - 테스트 설정은 끄고, 가짜 광고 · 결제(`FAKE_MONETIZATION_FOR_TESTING`)만 10단계 전까지 켜 둔다. → 같은 기록
 
+**사운드 (Android)**
+
+- 배경음악은 iOS와 같은 방식(기본 재생기, 켜기/끄기만, 팝업 중 일시정지). 효과음은 키우지 않는다. 백그라운드로 가면 효과음 엔진을 일시정지하고 돌아오면 다시 켠다. → [Worklog: Android 사운드](Worklog.md#android-사운드-2026-11-29)
+
 **저장 키 참고**: 10장의 `donut-puzzle:*` 키는 처음 설계다. 실제 코드는 `sweet-order-*` 키를 쓴다.
 
 ## 1. 목표와 기술 선택

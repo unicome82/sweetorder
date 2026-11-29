@@ -32,13 +32,15 @@
 - `src/game/constants.ts`의 테스트 설정 `UNLOCK_ALL_STAGES_FOR_TESTING`, `FEATURE_PREVIEW_FOR_TESTING`, `BONUS_AT_STAGE_00_FOR_TESTING`, `UNLIMITED_HEARTS_FOR_TESTING`은 `false`로 둔다(2026-11-29에 끔).
 - `FAKE_MONETIZATION_FOR_TESTING`은 실제 광고 · 결제를 붙이는 10단계 전까지 `true`로 둔다. 출시 전에는 반드시 `false`.
 
-## iOS 사운드
+## iOS · Android 사운드
 
-- `docs/Worklog.md`의 "사운드 — 앱 복귀" 결정을 따른다.
+- `docs/Worklog.md`의 "사운드 — 앱 복귀" 결정을 따른다. Android도 배경음악은 iOS와 같은 방식이다(2026-11-29, Worklog "Android 사운드").
   - 배경음악은 기본 재생기(audio 요소)로 튼다.
   - 음악 볼륨은 켜기/끄기만 둔다(iOS가 볼륨 조절을 무시함).
   - 효과음은 3배로 키운다.
   - 백그라운드로 가면 효과음 엔진은 닫지 않고 무음만 하고, 돌아오면 같은 엔진을 다시 켠다.
+  - Android: 배경음악은 기본 재생기, 음악은 켜기/끄기만, 팝업 중 일시정지. 효과음은 키우지 않는다(볼륨이 적용되므로). 백그라운드로 가면 효과음 엔진을 일시정지(`suspend`)하고 돌아오면 다시 켠다(WebView가 출력을 끊고도 켜져 있다고 알려서).
+  - 이 맥의 Android 에뮬레이터는 앱이 백그라운드에서 돌아오면 소리 장치가 맥과 끊긴다(`pcm_writei failed`). 복귀 후 소리는 실기기로 확인한다.
 
 ## 앱 포장
 
