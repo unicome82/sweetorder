@@ -299,3 +299,22 @@
 - 서명: 무료 개인 팀(Personal Team, `DEVELOPMENT_TEAM = 998DU27Y52`). 설치 후 아이폰 설정 → 일반 → VPN 및 기기 관리에서 개발자를 신뢰해야 실행된다. 무료 팀 앱은 7일 뒤 열리지 않아 다시 설치해야 한다.
 - 결과: 실행 · 화면 · 소리 · 저장 모두 정상(사용자 확인). 시뮬레이터에서 `?`로 보이던 이모지 문제는 실기기에서는 없었다.
 - 명령으로 설치하는 법: `xcodebuild ... -destination 'id=<기기 ID>' -allowProvisioningUpdates build` 후 `xcrun devicectl device install app`, `xcrun devicectl device process launch`. 보통은 Xcode에서 기기를 고르고 ▶.
+
+## Capacitor Android 설정 (2026-11-29)
+
+수익화 9단계(앱 포장)의 Android 부분. 안드로이드 폰이 없어 에뮬레이터로만 확인했다.
+
+- 최소 설치: Android Studio 없이 명령줄 도구만 설치했다(관리자 권한 필요 없음, 약 6.5GB).
+  - Java 21 (Eclipse Temurin 21.0.13) → `~/Library/Android/jdk-21.0.13.1+2`
+  - Android 명령줄 도구(15641748, 체크섬 확인) → `~/Library/Android/sdk/cmdline-tools/latest`
+  - SDK 패키지: `platform-tools`, `platforms;android-36`, `build-tools;35.0.0`, `emulator`, `system-images;android-36;google_apis;x86_64`. SDK 약관은 사용자 동의 후 수락.
+- `@capacitor/android` 8.6.3, `npx cap add android`. minSdk 24, compileSdk · targetSdk 36, Gradle 8.14.3, AGP 8.13.
+- 손으로 고친 설정:
+  - `AndroidManifest.xml`: `android:screenOrientation="portrait"` (세로 고정. Android 16은 태블릿처럼 큰 화면에서는 이 설정을 무시한다).
+  - 아이콘: 홈 화면 아이콘을 적응형 아이콘으로 넣었다. 기기마다 원 · 둥근 사각형으로 잘리므로 앞면은 그림을 90%로 줄여 넣고, 배경색은 아이콘 바탕과 같은 `#FBD3E9`. 쓰지 않게 된 Capacitor 기본 아이콘 파일(벡터) 2개 삭제. 시작 화면(`splash.png`)은 아직 Capacitor 기본.
+- 명령: `npm run android:sync`, `npm run android:open`(Android Studio가 없으면 쓰지 않음). 빌드는 `cd android && ./gradlew assembleDebug`(첫 빌드 약 4분, APK 16.6MB).
+- 에뮬레이터: `SweetOrder_Pixel`(Pixel 7, Android 16, 메모리 2GB, WebView 133). 켜는 데 약 3분.
+  - 결과: 앱이 켜지고 첫 화면(로고 · 모드 선택 · Stage 01)이 정상으로 그려진다. 에뮬레이터 언어가 영어라 영어 화면.
+  - 이 맥에서는 안드로이드 시스템이 너무 느려 "Process system isn't responding" 창이 반복해서 떴다. 앱이 아닌 시스템 문제다. 플레이 · 소리 · 끊김은 에뮬레이터로 판단할 수 없다.
+  - 로그에 Capacitor의 `Error injecting safe area CSS: ... reading 'style'`가 3번 찍혔다. Capacitor가 화면 가장자리 여백 값을 넣으려다 실패한 것으로, 오래된 WebView(140 미만)에서만 쓰는 보정이다. 실기기(최신 WebView)에서 상단 · 하단 여백이 맞는지 확인한다.
+- 남은 확인: Android 실기기에서 화면 여백, 소리, 저장, 저사양 끊김(2026-11-26 점검 항목).

@@ -25,6 +25,18 @@ npm run ios:open   # Xcode에서 열기 → 기기나 시뮬레이터를 골라 
 
 앱용 빌드(`npm run build:app`)에는 게임에 필요한 파일만 들어갑니다. 가이드 페이지, 보관 그림 · 음악(`menu-archive/`, `music-archive/`), 웹 전용 아이콘(`public/`)은 빠집니다. 웹 배포용 `npm run build`(`dist/`)에는 가이드가 그대로 있습니다.
 
+## Android 앱 (Capacitor)
+
+Android Studio 없이 명령줄 도구로 빌드합니다. Java 21과 Android SDK가 필요합니다.
+
+```sh
+export JAVA_HOME=$(ls -d ~/Library/Android/jdk-21*/Contents/Home) ANDROID_HOME=~/Library/Android/sdk
+npm run android:sync                      # 앱용 빌드 후 android/ 프로젝트에 복사
+cd android && ./gradlew assembleDebug     # app/build/outputs/apk/debug/app-debug.apk
+```
+
+에뮬레이터: `$ANDROID_HOME/emulator/emulator -avd SweetOrder_Pixel`, 설치는 `$ANDROID_HOME/platform-tools/adb install -r <apk>`.
+
 ## 문서 (`docs/`)
 
 | 문서 | 역할 |

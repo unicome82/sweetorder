@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">SweetOrder</string>
+    <string name="title_activity_main">SweetOrder</string>
+    <string name="package_name">com.unicome.sweetorder</string>
+    <string name="custom_url_scheme">com.unicome.sweetorder</string>
+</resources>

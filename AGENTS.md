@@ -47,7 +47,10 @@
 - 웹 코드를 바꾼 뒤 앱에 넣으려면 `npm run ios:sync`(앱용 빌드 + 복사), Xcode 열기는 `npm run ios:open`.
 - 앱에는 게임에 필요한 파일만 넣는다. 앱용 빌드(`npm run build:app`, `vite --mode app`, 결과는 `dist-app/`)는 가이드 페이지 · 보관 그림 · 보관 음악 · `public/`의 웹 아이콘을 뺀다. 게임 코드에서 가이드나 보관 폴더를 불러오지 않는다.
 - `ios/` 안에서 손으로 고친 설정(Info.plist의 세로 고정 등)은 `docs/Worklog.md`에 적는다. `ios/App/App/public`과 `ios/App/CapApp-SPM/Package.swift`는 Capacitor가 다시 만드므로 고치지 않는다.
-- 개발 맥은 Intel + Xcode 26.3이다.
+- Android: `npm run android:sync`(앱용 빌드 + 복사), Android Studio는 설치하지 않았다. 명령줄 도구만 쓴다.
+  - Java 21: `~/Library/Android/jdk-21*/Contents/Home`, SDK: `~/Library/Android/sdk`. 빌드 전에 `JAVA_HOME`, `ANDROID_HOME`을 이 경로로 잡는다.
+  - 빌드: `cd android && ./gradlew assembleDebug`. 에뮬레이터 이름은 `SweetOrder_Pixel`(Android 16, 메모리 2GB). 이 맥에서는 매우 느려 화면 확인 용도로만 쓰고, 테스트 전에는 끈다(`adb emu kill`).
+- 개발 맥은 Intel(4코어, 메모리 8GB) + Xcode 26.3이다. 시뮬레이터 · 에뮬레이터가 켜져 있으면 `npm test`가 시간 초과로 실패할 수 있다.
 
 ## 폴더 구조
 
@@ -68,4 +71,5 @@
 | `scripts/` | 스테이지 생성기 |
 | `public/` | 아이콘 등 그대로 복사되는 파일 |
 | `ios/` | Capacitor가 만든 iOS 앱 프로젝트 (Xcode로 엶) |
+| `android/` | Capacitor가 만든 Android 앱 프로젝트 (Gradle로 빌드) |
 | `docs/` | 기획 · 설계 · 작업 기록 · 수익화 문서 |
