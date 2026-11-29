@@ -333,3 +333,9 @@
   - 수정: Android에서는 숨길 때 `audio.suspend()`, 돌아오면 기존 `tryResume()`이 다시 켠다. 측정: 복귀 후(터치 없이) 48kHz · 44.1kHz 출력 모두 다시 켜짐.
   - 확인 방법: WebView 디버깅 연결(`adb forward tcp:9222 localabstract:webview_devtools_remote_<pid>`)로 AudioContext · audio 요소 상태를 읽고, `dumpsys media.audio_flinger`로 실제 출력을 비교했다.
 - 실기기 확인 필요: 음악 켜기/끄기, 팝업 중 일시정지, 홈 → 복귀 후 배경음악 · 효과음.
+
+## 앱 아이콘 원본 교체 (2026-11-29)
+
+- 사용자가 준 1254×1254 원본(투명 영역 없음)으로 아이콘을 다시 만들었다. 이전 180×180을 키운 흐린 아이콘을 대체한다.
+  - iOS `AppIcon` 1024×1024, 웹 홈 화면 아이콘 `public/apple-touch-icon.png` 180×180.
+  - Android: 적응형 아이콘 앞면(그림 90% + 둘레 분홍), 예전 방식 아이콘 48~192px. 배경색은 원본 가장자리 색 `#FCD2E5`.
