@@ -17,16 +17,6 @@
     nav a, a { color: #c2185b; }
     section.lang { margin-top: 48px; }
   </style>
-<script>
-  // The game shows this page in a window with ?lang=ko or ?lang=en: only that language, no switch.
-  (function () {
-    var lang = new URLSearchParams(location.search).get('lang');
-    if (lang !== 'ko' && lang !== 'en') return;
-    document.documentElement.lang = lang;
-    document.documentElement.classList.add('in-game');
-    document.write('<style>.in-game nav, .in-game section.lang:not(#' + lang + ') { display: none; } .in-game section.lang { margin-top: 0; } .in-game main { padding: 8px 16px 32px; } .in-game body { font-size: 13px; line-height: 1.6; } .in-game h1 { font-size: 1.1rem; } .in-game h2 { font-size: 0.95rem; margin-top: 18px; padding-top: 10px; }</style>');
-  })();
-</script>
 </head>
 <body>
 <main>
