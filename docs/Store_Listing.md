@@ -25,7 +25,7 @@ App Store Connect와 Google Play Console에 그대로 붙여 넣을 문구와 �
 | 표시 이름 | 프리미엄 패스 / Premium Pass |
 | 설명 | 하트, 트레이 비우기, 퀵오더, 시간 추가, 물음표 제거 아이템 팩 / Hearts, tray clears, quick orders, extra time and peeks. |
 | 가격 | ₩1,900 (미국 $1.99) |
-| 심사용 스크린샷 (Apple) | `docs/store/ios/ko/04-pass.png` |
+| 심사용 스크린샷 (Apple) | `docs/store/ios/ko/04-pass.jpg` |
 
 ## 한국어
 
@@ -127,13 +127,13 @@ Questions? Use the email on our privacy policy page.
 
 ## 그림 자료 (`docs/store/`)
 
-웹 빌드를 폰 크기 화면으로 찍었다(Playwright, 도구는 커밋하지 않음). 스테이지 60까지 깬 세이브로 찍었다.
+웹 빌드를 폰 크기 화면으로 찍었다(Playwright, 도구는 커밋하지 않음). 저장소 크기를 줄이려고 JPEG(품질 88)로 저장했다. 두 스토어 모두 JPEG를 받는다. 스테이지 60까지 깬 세이브로 찍었다.
 
 | 파일 | 크기 | 쓰는 곳 |
 |---|---|---|
 | `ios/ko/`, `ios/en/` — `01-start` · `02-game` · `03-stages` · `04-pass` | 1320 × 2868 | App Store 6.9인치 iPhone 스크린샷 (필수, 3~10장) |
 | `android/ko/`, `android/en/` — 같은 4장 | 1080 × 2160 | Google Play 휴대전화 스크린샷 (2~8장) |
-| `feature-graphic-ko.png`, `feature-graphic-en.png` | 1024 × 500 | Google Play 그래픽 이미지 (필수) |
+| `feature-graphic-ko.jpg`, `feature-graphic-en.jpg` | 1024 × 500 | Google Play 그래픽 이미지 (필수) |
 | `play-icon-512.png` | 512 × 512 | Google Play 앱 아이콘. Apple은 앱에 든 아이콘을 쓴다 |
 
 `04-pass`는 Apple 앱 내 구매 심사용 스크린샷으로도 쓴다.
