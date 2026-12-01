@@ -1091,7 +1091,7 @@ html, body { height: 100%; overflow: hidden; }
 .settings-test-actions .secondary-button:disabled { opacity: .5; }
 .settings-hint { margin: 8px 2px 0; color: #9a6a52; font-size: 12px; line-height: 1.45; }
 .settings-link { padding: 0; border: 0; background: none; color: var(--secondary-text); font: inherit; font-size: 14px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
-.privacy-dialog { display: flex; flex-direction: column; width: min(calc(100vw - 24px), 440px); height: min(calc(100dvh - 48px), 760px); }
+.privacy-dialog { pointer-events: auto; display: flex; flex-direction: column; width: min(calc(100vw - 24px), 440px); height: min(calc(100dvh - 48px), 760px); }
 .privacy-dialog:not([open]) { display: none; }
 .privacy-dialog .settings-header { position: static; padding: 0 0 4px; background: none; box-shadow: none; clip-path: none; }
 .privacy-body {

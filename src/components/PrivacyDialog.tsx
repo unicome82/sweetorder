@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useMessages } from '../i18n/language';
 import type { Language } from '../i18n/messages';
 import { Icon } from './Icon';
@@ -13,7 +14,8 @@ async function loadPolicy(language: Language) {
 
 /**
  * Shows the privacy policy in the game. The text is drawn in the dialog itself rather than in a frame, because iOS
- * does not scroll a frame inside the app.
+ * does not scroll a frame inside the app. The dialog goes straight under <body>: the bars holding the settings button
+ * let touches through (pointer-events: none), and a dialog inside them would inherit that and never scroll.
  */
 export function PrivacyDialog({ language, onClose }: { language: Language; onClose: () => void }) {
   const t = useMessages();
@@ -28,12 +30,12 @@ export function PrivacyDialog({ language, onClose }: { language: Language; onClo
     loadPolicy(language).then(html => { if (open) setPolicy(html); }, () => { if (open) setPolicy(''); });
     return () => { open = false; };
   }, [language]);
-  return <dialog className="glass-popup tray-full-dialog privacy-dialog" ref={dialog} aria-labelledby="privacy-heading"
+  return createPortal(<dialog className="glass-popup tray-full-dialog privacy-dialog" ref={dialog} aria-labelledby="privacy-heading"
     onCancel={event => { event.preventDefault(); onClose(); }}>
     <header className="settings-header">
       <h2 id="privacy-heading">{t.privacyPolicy}</h2>
       <button type="button" className="icon-button settings-close" onClick={onClose} aria-label={t.close}><Icon name="close" /></button>
     </header>
     <div className="privacy-body" lang={language} dangerouslySetInnerHTML={{ __html: policy ?? '' }} />
-  </dialog>;
+  </dialog>, document.body);
 }
