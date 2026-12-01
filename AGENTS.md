@@ -30,7 +30,8 @@
 ## 테스트 설정
 
 - `src/game/constants.ts`의 테스트 설정 `UNLOCK_ALL_STAGES_FOR_TESTING`, `FEATURE_PREVIEW_FOR_TESTING`, `BONUS_AT_STAGE_00_FOR_TESTING`, `UNLIMITED_HEARTS_FOR_TESTING`은 `false`로 둔다(2026-11-29에 끔).
-- `FAKE_MONETIZATION_FOR_TESTING`은 실제 광고 · 결제를 붙이는 10단계 전까지 `true`로 둔다. 출시 전에는 반드시 `false`.
+- `FAKE_MONETIZATION_FOR_TESTING`(설정 화면의 패스 테스트 스위치)은 10단계를 마칠 때까지 `true`로 둔다. 출시 전에는 반드시 `false`.
+- 출시 전에는 `src/monetization/storeConfig.ts`의 테스트 광고 ID를 실제 ID로 바꾸고 `ADMOB_TEST_ADS`를 `false`로 한다. iOS `Info.plist`와 Android `strings.xml`의 AdMob 앱 ID도 함께 바꾼다.
 
 ## iOS · Android 사운드
 
@@ -44,7 +45,7 @@
 
 ## 앱 포장
 
-- 게임이 새로 수집 · 전송하는 데이터가 생기면(분석, 광고 설정, 서버 저장 등) `public/privacy.html`을 함께 고친다.
+- 게임이 새로 수집 · 전송하는 데이터가 생기면(분석, 광고 설정, 서버 저장 등) `public/privacy.html`과 `docs/Store_Listing.md`의 설문 답변을 함께 고친다.
 
 - Capacitor 8을 쓴다. iOS는 Swift Package Manager(SPM)를 쓰고 CocoaPods는 쓰지 않는다.
 - 앱 ID `com.unicome.sweetorder`, 앱 이름 `SweetOrder` (`capacitor.config.ts`).
@@ -62,7 +63,7 @@
 |---|---|
 | `src/game/` | 게임 규칙: 엔진, 상태 전이(reducer), 타입, 상수, 하트 · 아이템 · 시간 계산 |
 | `src/game/stages/` | 스테이지 데이터와 일정. `chunks/` · `solutions/`에 100개씩 저장 |
-| `src/monetization/` | 광고 · 패스 · 결제 연결층 (지금은 가짜 버전) |
+| `src/monetization/` | 광고 · 패스 · 결제 연결층. 앱은 AdMob · 스토어, 웹은 가짜 버전. ID는 `storeConfig.ts` |
 | `src/components/` | 게임 화면 조각 (대기열, 트레이, 주문판, 팝업 등) |
 | `src/pages/` | 화면 단위: 시작, 스테이지 선택, 게임 |
 | `src/app/` | 앱 뼈대: 화면 전환, 그림 미리 불러오기, 화면 크기 처리 |

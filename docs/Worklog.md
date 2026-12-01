@@ -350,3 +350,27 @@
   - 내용 근거: 게임은 네트워크 요청이 없고(코드 확인), 저장은 기기 안 `sweet-order-*` 키뿐. 출시 때 붙일 AdMob 보상형 광고와 스토어 결제의 정보 처리, iOS 추적 허용, 만 14세 미만 비대상, 보호책임자 · 연락처, 변경 고지를 넣었다.
   - 운영자 이름 "SweetOrder 개발자", 문의 이메일은 사용자가 계정 이메일을 공개하기로 정했다.
   - AdMob · 결제를 실제로 붙일 때(10단계) 내용이 맞는지 다시 확인한다.
+
+## 10단계 준비 — 계정 없이 광고 · 결제 연결 (2026-12-01)
+
+계정 가입 전에 할 수 있는 만큼 실제 연동을 붙였다. 가입 뒤에는 ID와 상품만 등록하면 된다.
+
+- 테스트 제한 시간 5초 → 20초(`vitest.config.ts`). 맥이 바쁠 때 결과는 맞는데 시간 초과로 실패하는 일을 막는다.
+- 플러그인: `@capacitor-community/admob` 8.5.1(광고), `@capgo/native-purchases` 8.11.2(결제). 둘 다 SPM을 지원한다.
+  - AdMob 플러그인이 쓰는 `@webview-native-ui/engine`은 같은 관리자(rdlabo)가 만든 패키지임을 확인했다.
+  - 결제 플러그인은 StoreKit 2(iOS)와 Google Play Billing을 쓰고, 서버가 필요 없다.
+- 광고(`src/monetization/admob.ts`): 앱에서는 AdMob, 웹에서는 지금까지의 가짜 광고.
+  - Google 공개 테스트 ID를 쓴다(`storeConfig.ts`, iOS `Info.plist`의 `GADApplicationIdentifier`, Android `strings.xml`의 `admob_app_id`). SKAdNetwork ID 50개는 Google 안내 페이지 목록 그대로.
+  - 보상은 광고 창이 닫힌 뒤에 준다. 플러그인은 보상 시점(광고가 아직 화면에 있을 때)에 알려 주는데, 게임은 광고가 끝나면 멈췄던 시계를 다시 켜기 때문이다. 닫힘 알림이 안 오면 2분 뒤 그냥 진행한다.
+  - 앱을 켜면 첫 광고를 미리 불러 둔다. 동의 양식(유럽 등)은 AdMob 콘솔에 메시지를 만들어야 뜬다.
+  - 추적 허용 팝업(ATT)은 넣지 않았다. 맞춤형이 아닌 광고가 나간다.
+- 결제(`src/monetization/storeBilling.ts`): 아이템 팩은 소모성 상품 `com.unicome.sweetorder.itempack`.
+  - 서버가 없으므로 "세이브에 넣기 → 잠깐 기다려 저장 → 스토어에 완료 알림" 순서로 한다(`autoFinishTransactions: false`, `capacitor.config.ts`). 앱이 중간에 꺼지면 다음 실행 때 끝나지 않은 구매를 찾아 넣는다(`billing.recover`).
+  - 넣은 구매는 `sweet-order-delivered-purchases-v1`에 최근 50개를 적어 두어 두 번 넣지 않는다. 기록이 사라지면 많아야 한 번 더 받을 뿐, 잃지는 않는다.
+  - Android: 결제 대기(편의점 결제 등)는 결제가 끝난 뒤 넣는다. 넣은 뒤 소비(consume) 처리해서 다시 살 수 있게 한다.
+  - 지금은 iOS만 스토어 결제를 쓰고(`STORE_BILLING_PLATFORMS`), Android는 Play Console에 상품을 만든 뒤 켠다.
+  - 패스 안내 화면 가격은 스토어가 알려 준 현지 가격을 쓰고, 모르면 기존 고정 가격(₩1,900 / $1.99)을 쓴다.
+- iOS StoreKit 테스트: `ios/App/SweetOrder.storekit`(₩1,900, 한국 스토어)을 공유 스킴 `App.xcscheme`에 연결했다. Xcode에서 실행하면 계정 없이 시뮬레이터에서 구매 창이 뜬다.
+- `FAKE_MONETIZATION_FOR_TESTING`은 이제 설정 화면의 패스 테스트 스위치만 켜고 끈다. 앱의 광고 · 결제는 위 설정을 따른다.
+- 확인: lint · 테스트(결제 테스트 3개 추가) · 빌드 통과, iOS 시뮬레이터용 빌드 성공.
+- 스토어 등록 문구와 설문 답변 초안: `docs/Store_Listing.md`.

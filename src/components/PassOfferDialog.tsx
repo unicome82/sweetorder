@@ -1,7 +1,7 @@
-import { useContext, useLayoutEffect, useRef, type ReactNode } from 'react';
+import { useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { LanguageContext, useMessages } from '../i18n/language';
 import { PASS_FAST_REFILLS, PASS_TRAY_CLEARS, PASS_PEEKS, PASS_QUICK_ORDERS, PASS_SPARE_HEARTS, PASS_TIME_BONUSES } from '../monetization/pass';
-import { PASS_PRICE } from '../monetization/billing';
+import { billing, PASS_PRICE } from '../monetization/billing';
 import halfTime from '../assets/game/half-time.webp';
 import { HeartIcon } from './HeartIcon';
 import { AddTimeIcon, PeekIcon, QuickOrderIcon, TrayClearIcon } from './ItemIcons';
@@ -15,6 +15,13 @@ export function PassOfferDialog({ onBuy, onClose }: { onBuy: () => void; onClose
   const t = useMessages();
   const language = useContext(LanguageContext);
   const dialog = useRef<HTMLDialogElement>(null);
+  // The store's own price (in the player's currency) replaces the fixed one once it arrives.
+  const [storePrice, setStorePrice] = useState<string>();
+  useEffect(() => {
+    let open = true;
+    void billing.passPrice().then(price => { if (open) setStorePrice(price); });
+    return () => { open = false; };
+  }, []);
   useLayoutEffect(() => {
     const element = dialog.current;
     if (element && !element.open) element.showModal();
@@ -42,7 +49,7 @@ export function PassOfferDialog({ onBuy, onClose }: { onBuy: () => void; onClose
         <span className="pass-benefit-count">{count}</span>
       </li>)}
     </ul>
-    <p className="pass-offer-price"><strong>{PASS_PRICE[language]}</strong></p>
+    <p className="pass-offer-price"><strong>{storePrice ?? PASS_PRICE[language]}</strong></p>
     <div className="result-actions charge-hearts-actions">
       <button type="button" className="secondary-button" onClick={onClose}>{t.passOfferLater}</button>
       <button type="button" className="primary-button popup-primary-button" onClick={onBuy}>{t.passOfferBuy}</button>

@@ -4,7 +4,7 @@ import type { MouseEvent } from 'react';
 import { playSound, readSoundPreference, saveSoundPreference, setMusicScene, unlockSound } from '../effects/sound';
 import { addTimeFromPass, canAffordAttempt, canPlayBonusToday, chargeableSpareHearts, getCurrentStage, heartsFastUntil, itemsBeforeStart, peekFromPass, passTrayClears, spareHearts, type ItemChoice } from '../game/session';
 import { StartItemsDialog } from '../components/StartItemsDialog';
-import { ads } from '../monetization/ads';
+import { warmUpAds, ads } from '../monetization/ads';
 import { getStage } from '../game/stages';
 import { MAX_HEARTS } from '../game/hearts';
 import { isBonusStage, isStageLoaded, loadStage, practiceStage, preloadStage } from '../game/stages';
@@ -120,14 +120,19 @@ export function App() {
   function next() {
     start(isBonusStage(game.stageId) ? session.bonus?.nextStageId ?? currentStage : game.stageId + 1);
   }
+  // The store adds the pack through this, so a purchase finished at a later launch lands the same way.
+  const grantPass = useCallback(() => dispatch({ type: 'BUY_PASS', now: Date.now() }), [dispatch]);
+  useEffect(() => {
+    void billing.recover(grantPass);
+    warmUpAds();
+  }, [grantPass]);
   async function buyPass() {
-    if (await billing.purchasePass()) dispatch({ type: 'BUY_PASS', now: Date.now() });
+    await billing.purchasePass(grantPass);
   }
   // The pass offer opens from the popups where it helps; buying closes it and the popup below carries on with the pass.
   const [passOfferOpen, setPassOfferOpen] = useState(false);
   async function buyFromOffer() {
-    if (!await billing.purchasePass()) return;
-    dispatch({ type: 'BUY_PASS', now: Date.now() });
+    if (!await billing.purchasePass(grantPass)) return;
     setPassOfferOpen(false);
     // Out of hearts: the new spare hearts can be charged straight away.
     if (outOfHearts !== undefined) { setOutOfHearts(undefined); setChargeOpen(true); }

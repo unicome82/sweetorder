@@ -45,6 +45,7 @@ cd android && ./gradlew assembleDebug     # app/build/outputs/apk/debug/app-debu
 | [SweetOrder_Technical.md](docs/SweetOrder_Technical.md) | 기술 설계와 지금 정해 둔 사항 (맨 위 "현재 결정 요약"이 최신) |
 | [Worklog.md](docs/Worklog.md) | 날짜별 점검 · 실험 · 진행 기록 |
 | [Monetization_Plan.md](docs/Monetization_Plan.md) | 아이템 · 하트 · 광고 · 패스 기획과 구현 단계 표 |
+| [Store_Listing.md](docs/Store_Listing.md) | 스토어 등록 문구, 상품 정보, 개인정보 설문 답변 초안, 스크린샷 목록 |
 
 작업 규칙은 [AGENTS.md](AGENTS.md)에 있습니다.
 

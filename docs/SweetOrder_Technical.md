@@ -43,7 +43,13 @@
 - Android도 같은 앱 ID · 이름, 세로 고정, 같은 아이콘(적응형 아이콘, 배경 `#FCD2E5`). minSdk 24, target 36. → [Worklog: Capacitor Android 설정](Worklog.md#capacitor-android-설정-2026-11-29)
 - 시작 화면: 아이콘과 같은 분홍(`#FCD2E5`) 바탕 가운데 도넛. Android 12 이상은 시스템이 앱 아이콘 + 같은 배경색으로 그린다. → [Worklog: 시작 화면 · 개인정보처리방침](Worklog.md#시작-화면--개인정보처리방침-2026-11-29)
 - 개인정보처리방침: `public/privacy.html` → https://unicome82.github.io/sweetorder/privacy.html (웹에만, 앱 빌드에는 없음). 운영자 이름 "SweetOrder 개발자", 문의는 계정 이메일. → 같은 기록
-- 테스트 설정은 끄고, 가짜 광고 · 결제(`FAKE_MONETIZATION_FOR_TESTING`)만 10단계 전까지 켜 둔다. → 같은 기록
+- 테스트 설정은 끄고, 패스 테스트 스위치(`FAKE_MONETIZATION_FOR_TESTING`)만 10단계 전까지 켜 둔다. → 같은 기록
+
+**광고 · 결제**
+
+- 앱은 AdMob 보상형 광고(`@capacitor-community/admob`)와 스토어 결제(`@capgo/native-purchases`)를 쓰고, 웹은 가짜 광고 · 결제를 쓴다. ID와 상품 ID는 `src/monetization/storeConfig.ts`에 모은다(지금은 Google 테스트 광고 ID). → [Worklog: 10단계 준비](Worklog.md#10단계-준비--계정-없이-광고--결제-연결-2026-12-01)
+- 아이템 팩은 소모성 상품 하나(`com.unicome.sweetorder.itempack`). 서버 없이 "세이브에 넣기 → 스토어에 완료 알림" 순서로 처리하고, 끝나지 않은 구매는 다음 실행 때 넣는다. → 같은 기록
+- 보상형 광고의 보상은 광고 창이 닫힌 뒤에 준다. 추적 허용 팝업(ATT)은 쓰지 않는다. → 같은 기록
 
 **사운드 (Android)**
 

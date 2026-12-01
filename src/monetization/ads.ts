@@ -1,5 +1,7 @@
-// The game asks for ads only through `ads`. For now it is a fake that shows a stand-in ad on screen
-// (see FakeAdHost); the AdMob version will replace it without the callers changing.
+// The game asks for ads only through `ads`. In the apps it is AdMob (admob.ts); on the website it is a fake that
+// shows a stand-in ad on screen (see FakeAdHost).
+import { Capacitor } from '@capacitor/core';
+import { admobAds } from './admob';
 
 /** Ads the player chooses to watch for a reward. */
 export type RewardedPlacement = 'trayClear' | 'quickOrder' | 'peek' | 'addTime' | 'hearts';
@@ -44,4 +46,10 @@ export const fakeAds: AdService = {
   showRewarded: placement => show({ kind: 'rewarded', placement }),
 };
 
-export const ads: AdService = fakeAds;
+/** AdMob inside the iOS and Android apps; the stand-in ad on the website. */
+export const ads: AdService = Capacitor.isNativePlatform() ? admobAds : fakeAds;
+
+/** Loads the first real ad early so it is ready when the player asks for one. */
+export function warmUpAds() {
+  if (ads === admobAds) admobAds.warmUp();
+}
