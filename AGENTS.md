@@ -30,7 +30,7 @@
 ## 테스트 설정
 
 - `src/game/constants.ts`의 테스트 설정 `UNLOCK_ALL_STAGES_FOR_TESTING`, `FEATURE_PREVIEW_FOR_TESTING`, `BONUS_AT_STAGE_00_FOR_TESTING`, `UNLIMITED_HEARTS_FOR_TESTING`은 `false`로 둔다(2026-11-29에 끔).
-- `FAKE_MONETIZATION_FOR_TESTING`(설정 화면의 패스 테스트 스위치)은 10단계를 마칠 때까지 `true`로 둔다. 출시 전에는 반드시 `false`.
+- `FAKE_MONETIZATION_FOR_TESTING`(설정 화면의 패스 · 하트 테스트 스위치, 구매 실패 창의 스토어 오류 문구)은 `false`로 둔다(2026-12-01에 끔). 테스트할 때만 잠깐 `true`로 바꾸고, 출시 빌드에서는 반드시 `false`.
 - 출시 전에는 `src/monetization/storeConfig.ts`의 테스트 광고 ID를 실제 ID로 바꾸고 `ADMOB_TEST_ADS`를 `false`로 한다. iOS `Info.plist`와 Android `strings.xml`의 AdMob 앱 ID도 함께 바꾼다.
 
 ## iOS · Android 사운드

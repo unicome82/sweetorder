@@ -86,7 +86,6 @@ export function SettingsButton({ language, onLanguage, mode, onMode, testPass, i
         <SoundControls {...sound} title={t.soundSection} />
       </section>
       <section className="settings-section">
-        <h3>{t.aboutSection}</h3>
         <button type="button" className="settings-link" onClick={() => setPrivacyOpen(true)}>{t.privacyPolicy}</button>
       </section>
       {testPass && <section className="settings-section">

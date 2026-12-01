@@ -43,7 +43,7 @@
 - Android도 같은 앱 ID · 이름, 세로 고정, 같은 아이콘(적응형 아이콘, 배경 `#FCD2E5`). minSdk 24, target 36. → [Worklog: Capacitor Android 설정](Worklog.md#capacitor-android-설정-2026-11-29)
 - 시작 화면: 아이콘과 같은 분홍(`#FCD2E5`) 바탕 가운데 도넛. 앱은 기본 시작 화면을 게임의 시작 애니메이션(`SplashIntro`, 도넛이 튀고 사라짐)이 이어받는다. Android 12 이상은 시스템이 앱 아이콘 + 같은 배경색으로 그린다. → [Worklog: 시작 화면 · 개인정보처리방침](Worklog.md#시작-화면--개인정보처리방침-2026-11-29)
 - 개인정보처리방침: `public/privacy.html` → https://unicome82.github.io/sweetorder/privacy.html. 같은 파일을 앱에도 묶어 넣어 설정에서 게임 안 창으로 연다(한 언어만 표시). 운영자 이름 "SweetOrder 개발자", 문의는 계정 이메일. → 같은 기록
-- 테스트 설정은 끄고, 패스 테스트 스위치(`FAKE_MONETIZATION_FOR_TESTING`)만 10단계 전까지 켜 둔다. → 같은 기록
+- 테스트 설정은 모두 끈다. 패스 테스트 스위치(`FAKE_MONETIZATION_FOR_TESTING`)도 2026-12-01에 껐다. 테스트할 때만 켠다. → 같은 기록
 
 **광고 · 결제**
 

@@ -9,9 +9,10 @@ export const ORDER_SLOTS = 4;
 export const BASE_TRAY_CAPACITY = 12;
 export const MAX_ORDER_QUANTITY = 16;
 
-// Set to false before release: shows the pass test switches in Settings. Which ads and store the game uses is decided
+// Set to true for testing (false for release): shows the pass and heart test switches in Settings, and the store's
+// error text on a failed purchase. Which ads and store the game uses is decided
 // in src/monetization (AdMob and the stores in the apps, stand-ins on the website).
-export const FAKE_MONETIZATION_FOR_TESTING = true;
+export const FAKE_MONETIZATION_FOR_TESTING = false;
 
 // Set to true so the Stage 00 tile opens a bonus stage instead of practice, for playtesting.
 export const BONUS_AT_STAGE_00_FOR_TESTING = false;
