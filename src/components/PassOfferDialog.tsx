@@ -54,5 +54,6 @@ export function PassOfferDialog({ onBuy, onClose }: { onBuy: () => void; onClose
       <button type="button" className="secondary-button" onClick={onClose}>{t.passOfferLater}</button>
       <button type="button" className="primary-button popup-primary-button" onClick={onBuy}>{t.passOfferBuy}</button>
     </div>
+    <p className="settings-hint pass-offer-notice">{t.passOfferNotice}</p>
   </dialog>;
 }

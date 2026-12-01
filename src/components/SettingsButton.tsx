@@ -45,6 +45,9 @@ function TestPass({ pass, onBuy, onEnd, onFillHearts, onEmptyHearts }: NonNullab
  * One popup for language, game mode and sound. In a game the mode is locked (`inGame`),
  * and onOpen/onClose let the game pause and resume around it.
  */
+/** The privacy policy on the game's website (public/privacy.html), with #ko and #en sections. */
+const PRIVACY_POLICY_URL = 'https://unicome82.github.io/sweetorder/privacy.html';
+
 export function SettingsButton({ language, onLanguage, mode, onMode, testPass, inGame, onOpen, onClose, className = '', ...sound }: SettingsProps & {
   inGame?: boolean; onOpen?: () => void; onClose?: () => void; className?: string;
 }) {
@@ -81,6 +84,11 @@ export function SettingsButton({ language, onLanguage, mode, onMode, testPass, i
       </section>
       <section className="settings-section">
         <SoundControls {...sound} title={t.soundSection} />
+      </section>
+      <section className="settings-section">
+        <h3>{t.aboutSection}</h3>
+        {/* The app opens outside links in the phone's browser. */}
+        <a className="settings-link" href={`${PRIVACY_POLICY_URL}#${language}`} target="_blank" rel="noopener noreferrer">{t.privacyPolicy}</a>
       </section>
       {testPass && <section className="settings-section">
         <h3>{t.testSection}</h3>

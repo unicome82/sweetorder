@@ -1090,6 +1090,8 @@ html, body { height: 100%; overflow: hidden; }
 .settings-test-actions .secondary-button { min-height: 40px; font-size: 14px; }
 .settings-test-actions .secondary-button:disabled { opacity: .5; }
 .settings-hint { margin: 8px 2px 0; color: #9a6a52; font-size: 12px; line-height: 1.45; }
+.settings-link { color: var(--secondary-text); font-size: 14px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.pass-offer-notice { margin: 10px 4px 0; font-size: 11px; text-align: center; }
 
 // Shown while a stage chunk downloads before entering a stage.
 .stage-loading {
