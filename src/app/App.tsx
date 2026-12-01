@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
 import { LanguageContext, readLanguagePreference, saveLanguagePreference } from '../i18n/language';
 import type { MouseEvent } from 'react';
 import { playSound, readSoundPreference, saveSoundPreference, setMusicScene, unlockSound } from '../effects/sound';
@@ -14,6 +14,8 @@ import { isPassActive } from '../monetization/pass';
 import { billing } from '../monetization/billing';
 import { FakeAdHost } from '../components/FakeAdHost';
 import { RotateNotice } from '../components/RotateNotice';
+import { SplashIntro } from '../components/SplashIntro';
+import { splashIntro } from './splashIntro';
 import { NoHeartsDialog } from '../components/NoHeartsDialog';
 import { PassOfferDialog } from '../components/PassOfferDialog';
 import { PurchaseNoticeDialog, type PurchaseNotice } from '../components/PurchaseNoticeDialog';
@@ -38,6 +40,8 @@ export function App() {
   const [mode, setMode] = useState(readModePreference);
   const [modeChosen, setModeChosen] = useState(hasModePreference);
   const relaxed = mode === 'relaxed';
+  // The first-visit mode choice waits for the launch intro, which it would otherwise cover.
+  const introDone = useSyncExternalStore(splashIntro.subscribe, splashIntro.isDone);
   function changeLanguage(next: Language) {
     saveLanguagePreference(next);
     setLanguage(next);
@@ -165,7 +169,7 @@ export function App() {
           trayClearsOwned={session.trayClears + passTrayClears(session.pass, passNow)} legacyAdFree={passActive && session.pass?.expiresAt !== undefined} passActive={passActive} onRetry={() => start(game.stageId)} onShowPass={() => setPassOfferOpen(true)}
           canRestart={() => canAffordAttempt(session, game.stageId)} onOutOfHearts={() => handleOutOfHearts(game.stageId)} />
     }
-    {screen === 'start' && !modeChosen && <ModeChoiceDialog onChoose={changeMode} />}
+    {screen === 'start' && !modeChosen && introDone && <ModeChoiceDialog onChoose={changeMode} />}
     {outOfHearts !== undefined && <NoHeartsDialog hearts={displayedHearts} fastUntil={fastUntil} onClose={closeOutOfHearts} onWatchAd={() => void watchHeartAd()} onShowPass={showPass} />}
     {chargeOpen && <ChargeHeartsDialog max={chargeableSpareHearts(session)} spare={spareHearts(session)} onClose={() => setChargeOpen(false)}
       onCharge={amount => { dispatch({ type: 'CHARGE_SPARE', amount, now: Date.now() }); setChargeOpen(false); }} />}
@@ -177,6 +181,7 @@ export function App() {
     {purchaseNotice && <PurchaseNoticeDialog notice={purchaseNotice} onClose={() => setPurchaseNotice(undefined)} />}
     <FakeAdHost />
     <RotateNotice />
+    <SplashIntro />
     {loadingStage !== undefined && <p className="stage-loading" role="status">Loading…</p>}
   </div></LanguageContext>;
 }

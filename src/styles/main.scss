@@ -1531,3 +1531,29 @@ html, body { height: 100%; overflow: hidden; }
   .glass-popup { background: linear-gradient(155deg, rgb(255 247 237 / .98), rgb(255 232 220 / .95)); }
   .glass-popup::backdrop { background: rgb(76 42 28 / .45); }
 }
+
+/* Launch intro in the apps (SplashIntro): the launch screen's donut bounces, then the intro fades into the game. */
+.splash-intro { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; background: #fcd2e5; pointer-events: none; }
+.splash-intro--fading { opacity: 0; transition: opacity 350ms ease; }
+.splash-intro-donut {
+  /* The launch picture is 2732px square filling the screen; this crop is its middle 900px. */
+  width: calc(100vmax * 900 / 2732);
+  height: auto;
+  mask-image: radial-gradient(circle, #000 52%, transparent 70%);
+  transform-origin: 50% 70%;
+}
+.splash-intro--bouncing .splash-intro-donut { animation: splash-bounce 1300ms cubic-bezier(.3, .7, .4, 1) both; }
+.splash-intro--fading .splash-intro-donut { transform: scale(1.15); transition: transform 350ms ease-in; }
+@keyframes splash-bounce {
+  0% { transform: translateY(0) scale(1, 1); }
+  12% { transform: translateY(0) scale(1.1, .9); }
+  32% { transform: translateY(-16%) scale(.95, 1.06) rotate(-6deg); }
+  50% { transform: translateY(0) scale(1.12, .88); }
+  64% { transform: translateY(-6%) scale(.98, 1.03) rotate(4deg); }
+  78% { transform: translateY(0) scale(1.05, .95); }
+  90% { transform: translateY(0) scale(.99, 1.01); }
+  100% { transform: translateY(0) scale(1, 1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .splash-intro--bouncing .splash-intro-donut { animation: none; }
+}
