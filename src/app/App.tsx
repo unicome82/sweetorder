@@ -16,6 +16,7 @@ import { FakeAdHost } from '../components/FakeAdHost';
 import { RotateNotice } from '../components/RotateNotice';
 import { NoHeartsDialog } from '../components/NoHeartsDialog';
 import { PassOfferDialog } from '../components/PassOfferDialog';
+import { PurchaseNoticeDialog, type PurchaseNotice } from '../components/PurchaseNoticeDialog';
 import { ChargeHeartsDialog } from '../components/ChargeHeartsDialog';
 import { useGame } from '../hooks/useGame';
 import { useNow } from '../hooks/useNow';
@@ -126,13 +127,20 @@ export function App() {
     void billing.recover(grantPass);
     warmUpAds();
   }, [grantPass]);
+  // A failed or pending purchase says so; a cancelled one needs no message.
+  const [purchaseNotice, setPurchaseNotice] = useState<PurchaseNotice>();
+  async function purchase() {
+    const result = await billing.purchasePass(grantPass);
+    if (result.status === 'failed' || result.status === 'pending') setPurchaseNotice(result);
+    return result.status === 'bought';
+  }
   async function buyPass() {
-    await billing.purchasePass(grantPass);
+    await purchase();
   }
   // The pass offer opens from the popups where it helps; buying closes it and the popup below carries on with the pass.
   const [passOfferOpen, setPassOfferOpen] = useState(false);
   async function buyFromOffer() {
-    if (!await billing.purchasePass(grantPass)) return;
+    if (!await purchase()) return;
     setPassOfferOpen(false);
     // Out of hearts: the new spare hearts can be charged straight away.
     if (outOfHearts !== undefined) { setOutOfHearts(undefined); setChargeOpen(true); }
@@ -166,6 +174,7 @@ export function App() {
       dessert={getStage(preStart.stageId).queues.flat().find(token => token.hidden && !token.reward)?.type}
       initial={itemChoice} onStart={startWithItems} onClose={() => setPreStart(undefined)} />}
     {passOfferOpen && <PassOfferDialog onBuy={() => void buyFromOffer()} onClose={() => setPassOfferOpen(false)} />}
+    {purchaseNotice && <PurchaseNoticeDialog notice={purchaseNotice} onClose={() => setPurchaseNotice(undefined)} />}
     <FakeAdHost />
     <RotateNotice />
     {loadingStage !== undefined && <p className="stage-loading" role="status">Loading…</p>}

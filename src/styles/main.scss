@@ -1169,6 +1169,7 @@ html, body { height: 100%; overflow: hidden; }
 .charge-stepper-value { min-width: 2ch; color: var(--secondary-text); font-family: Jua, sans-serif; font-size: 40px; line-height: 1; text-align: center; font-variant-numeric: tabular-nums; padding-top: 3px; }
 .charge-hearts-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 10px; }
 .no-hearts-wait { color: var(--muted); font-size: 15px; text-align: center; }
+.purchase-notice-reason { text-align: center; overflow-wrap: anywhere; }
 
 // Stage opening title: pops in, holds, then floats away before play starts (GamePage INTRO_MS).
 .stage-intro {

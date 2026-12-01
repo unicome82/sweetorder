@@ -8,12 +8,18 @@ import { STORE_BILLING_PLATFORMS } from './storeConfig';
 /** Shown on the pass offer until the store's own localized price replaces it. */
 export const PASS_PRICE: Record<Language, string> = { ko: '₩1,900', en: '$1.99' };
 
+/**
+ * How a purchase ended. `cancelled` (the player closed the store sheet, or a purchase is already running) needs no
+ * message; `pending` is waiting for approval (Ask to Buy, cash payment) and is delivered at a later launch.
+ */
+export type PurchaseResult = { status: 'bought' } | { status: 'cancelled' } | { status: 'pending' } | { status: 'failed'; reason: string };
+
 export interface BillingService {
   /**
    * Buys the item pack. `grant` adds it to the save; it runs once per purchase, before the store is told the pack
-   * was delivered. Resolves true when the pack was bought and added.
+   * was delivered.
    */
-  purchasePass(grant: () => void): Promise<boolean>;
+  purchasePass(grant: () => void): Promise<PurchaseResult>;
   /** Adds packs that were paid for but not delivered (the app closed mid-purchase). Run once at launch. */
   recover(grant: () => void): Promise<void>;
   /** The store's localized price for the pack, when the store knows it. */
@@ -21,7 +27,7 @@ export interface BillingService {
 }
 
 export const fakeBilling: BillingService = {
-  purchasePass: async grant => { grant(); return true; },
+  purchasePass: async grant => { grant(); return { status: 'bought' }; },
   recover: async () => undefined,
   passPrice: async () => undefined,
 };

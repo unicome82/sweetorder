@@ -20,7 +20,7 @@ vi.mock('@capgo/native-purchases', () => ({
   },
 }));
 
-const { storeBilling } = await import('./storeBilling');
+const { purchaseError, storeBilling } = await import('./storeBilling');
 
 const memory = new Map<string, string>();
 vi.stubGlobal('localStorage', {
@@ -41,13 +41,15 @@ describe('스토어 결제', () => {
     const order: string[] = [];
     store.purchase.mockResolvedValueOnce(bought('t1'));
     store.finish.mockImplementation(async () => { order.push('finish'); });
-    expect(await storeBilling.purchasePass(() => order.push('grant'))).toBe(true);
+    expect(await storeBilling.purchasePass(() => order.push('grant'))).toEqual({ status: 'bought' });
     expect(order).toEqual(['grant', 'finish']);
     expect(store.finish).toHaveBeenCalledWith({ transactionId: 't1' });
 
     store.purchase.mockRejectedValueOnce(new Error('User cancelled'));
     const grant = vi.fn();
-    expect(await storeBilling.purchasePass(grant)).toBe(false);
+    expect(await storeBilling.purchasePass(grant)).toEqual({ status: 'cancelled' });
+    store.purchase.mockRejectedValueOnce(new Error('Product not found'));
+    expect(await storeBilling.purchasePass(grant)).toEqual({ status: 'failed', reason: 'Product not found' });
     expect(grant).not.toHaveBeenCalled();
   });
 
@@ -56,7 +58,7 @@ describe('스토어 결제', () => {
     store.purchase.mockResolvedValueOnce(bought('t2'));
     store.finish.mockRejectedValueOnce(new Error('offline'));
     const grant = vi.fn();
-    expect(await storeBilling.purchasePass(grant)).toBe(true);
+    expect(await storeBilling.purchasePass(grant)).toEqual({ status: 'bought' });
     // Next launch: t2 is unfinished but already in the save; t3 was paid while the app was closed.
     store.unfinished.mockResolvedValueOnce({ transactions: [bought('t2'), bought('t3'), { ...bought('x'), productIdentifier: 'other' }] });
     store.finish.mockResolvedValue(undefined);
@@ -71,7 +73,7 @@ describe('스토어 결제', () => {
     store.platform = 'android';
     const grant = vi.fn();
     store.purchase.mockResolvedValueOnce(bought('p1', { purchaseState: '0', purchaseToken: 'p1' }));
-    expect(await storeBilling.purchasePass(grant)).toBe(false);
+    expect(await storeBilling.purchasePass(grant)).toEqual({ status: 'pending' });
     expect(grant).not.toHaveBeenCalled();
     expect(store.consume).not.toHaveBeenCalled();
 
@@ -79,5 +81,12 @@ describe('스토어 결제', () => {
     await storeBilling.recover(grant);
     expect(grant).toHaveBeenCalledTimes(1);
     expect(store.consume).toHaveBeenCalledWith({ purchaseToken: 'p1' });
+  });
+
+  it('스토어 오류를 취소 · 대기 · 실패로 나눈다', () => {
+    expect(purchaseError(Object.assign(new Error('canceled'), { code: 'USER_CANCELED' }))).toEqual({ status: 'cancelled' });
+    expect(purchaseError(new Error('Transaction pending'))).toEqual({ status: 'pending' });
+    expect(purchaseError(Object.assign(new Error('Billing unavailable'), { code: 'BILLING_UNAVAILABLE' })))
+      .toEqual({ status: 'failed', reason: 'BILLING_UNAVAILABLE: Billing unavailable' });
   });
 });

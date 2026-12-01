@@ -2,7 +2,7 @@
 // then is the store told it was delivered. A purchase the app could not deliver (it closed mid-purchase) stays
 // unfinished in the store and is delivered at the next launch by `recover`.
 import { Capacitor } from '@capacitor/core';
-import type { BillingService } from './billing';
+import type { BillingService, PurchaseResult } from './billing';
 import { PASS_PRODUCT_ID } from './storeConfig';
 
 type PurchasesModule = typeof import('@capgo/native-purchases');
@@ -59,12 +59,26 @@ async function deliver({ NativePurchases }: PurchasesModule, transaction: Transa
 
 let buying = false;
 
+/** Turns a store error into a result: closing the sheet is a cancel, a payment awaiting approval is pending. */
+export function purchaseError(error: unknown): PurchaseResult {
+  const { code, message } = (error ?? {}) as { code?: unknown; message?: unknown };
+  const text = typeof message === 'string' && message ? message : String(error);
+  if (code === 'USER_CANCELED' || /user cancel/i.test(text)) return { status: 'cancelled' };
+  if (code === 'PURCHASE_PENDING' || /pending/i.test(text)) return { status: 'pending' };
+  return { status: 'failed', reason: typeof code === 'string' && code && !text.includes(code) ? `${code}: ${text}` : text };
+}
+
 export const storeBilling: BillingService = {
   async purchasePass(grant) {
-    if (buying) return false;
+    if (buying) return { status: 'cancelled' };
     buying = true;
     try {
-      const purchases = await load();
+      let purchases: PurchasesModule;
+      try {
+        purchases = await load();
+      } catch (error) {
+        return purchaseError(error);
+      }
       let transaction: Transaction;
       try {
         transaction = await purchases.NativePurchases.purchaseProduct({
@@ -73,16 +87,18 @@ export const storeBilling: BillingService = {
           isConsumable: true,
           autoAcknowledgePurchases: false,
         });
-      } catch {
-        // Cancelled, or the store could not take the payment.
-        return false;
+      } catch (error) {
+        return purchaseError(error);
       }
       try {
         await deliver(purchases, transaction, grant);
       } catch {
         // The pack is saved; the store is told again at the next launch.
       }
-      return readDelivered().includes(transaction.transactionId);
+      if (readDelivered().includes(transaction.transactionId)) return { status: 'bought' };
+      // Android: paid in cash later, delivered once Google Play marks it paid.
+      if (android() && transaction.purchaseState === '0') return { status: 'pending' };
+      return { status: 'failed', reason: `Unexpected product ${transaction.productIdentifier}` };
     } finally {
       buying = false;
     }
