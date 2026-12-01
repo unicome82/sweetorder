@@ -512,6 +512,11 @@ function createAudio() {
   const context = new Context();
   audio = context;
   awake = false;
+  // A new context's clock starts again at 0: times kept from the old one would hold back the gap-limited sounds
+  // (taps, picks) until the new clock caught up, which after a long session is never in practice.
+  lastPlayed.clear();
+  streak = 0;
+  streakAt = -Infinity;
   output = context.createGain();
   output.gain.value = soundEnabled ? outputLevel : 0;
   const limiter = context.createDynamicsCompressor();
@@ -663,7 +668,9 @@ export function playSound(sound: SoundName, delayMs = 0, step?: number) {
   const now = audio.currentTime;
   const gap = minimumGap[sound];
   if (gap !== undefined) {
-    if (now - (lastPlayed.get(sound) ?? -Infinity) < gap) return;
+    const last = lastPlayed.get(sound);
+    // A last time ahead of the clock belongs to an older context: ignore it.
+    if (last !== undefined && last <= now && now - last < gap) return;
     lastPlayed.set(sound, now);
   }
   try {
