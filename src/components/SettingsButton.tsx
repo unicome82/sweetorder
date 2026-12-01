@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Icon } from './Icon';
+import { PrivacyDialog } from './PrivacyDialog';
 import { SoundControls } from './SoundControls';
 import { useMessages } from '../i18n/language';
 import type { Language } from '../i18n/messages';
@@ -45,8 +46,6 @@ function TestPass({ pass, onBuy, onEnd, onFillHearts, onEmptyHearts }: NonNullab
  * One popup for language, game mode and sound. In a game the mode is locked (`inGame`),
  * and onOpen/onClose let the game pause and resume around it.
  */
-/** The privacy policy on the game's website (public/privacy.html), with #ko and #en sections. */
-const PRIVACY_POLICY_URL = 'https://unicome82.github.io/sweetorder/privacy.html';
 
 export function SettingsButton({ language, onLanguage, mode, onMode, testPass, inGame, onOpen, onClose, className = '', ...sound }: SettingsProps & {
   inGame?: boolean; onOpen?: () => void; onClose?: () => void; className?: string;
@@ -60,6 +59,7 @@ export function SettingsButton({ language, onLanguage, mode, onMode, testPass, i
     if (open && !element.open) element.showModal();
     else if (!open && element.open) element.close();
   }, [open]);
+  const [privacyOpen, setPrivacyOpen] = useState(false);
   const close = () => { if (!open) return; setOpen(false); onClose?.(); };
   return <>
     <button type="button" data-sfx={inGame ? 'none' : undefined} className={`icon-button ${className}`} onClick={() => { onOpen?.(); setOpen(true); }} aria-label={t.settings} aria-haspopup="dialog">
@@ -87,13 +87,13 @@ export function SettingsButton({ language, onLanguage, mode, onMode, testPass, i
       </section>
       <section className="settings-section">
         <h3>{t.aboutSection}</h3>
-        {/* The app opens outside links in the phone's browser. */}
-        <a className="settings-link" href={`${PRIVACY_POLICY_URL}#${language}`} target="_blank" rel="noopener noreferrer">{t.privacyPolicy}</a>
+        <button type="button" className="settings-link" onClick={() => setPrivacyOpen(true)}>{t.privacyPolicy}</button>
       </section>
       {testPass && <section className="settings-section">
         <h3>{t.testSection}</h3>
         <TestPass {...testPass} />
       </section>}
     </dialog>
+    {privacyOpen && <PrivacyDialog language={language} onClose={() => setPrivacyOpen(false)} />}
   </>;
 }
