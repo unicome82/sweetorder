@@ -16,6 +16,6 @@ export const PASS_PRODUCT_ID = 'com.unicome.sweetorder.itempack';
 
 /**
  * Platforms that buy the item pack from the store. iOS can already test it with the StoreKit file in Xcode
- * (ios/App/SweetOrder.storekit). Add 'android' once the product exists in Google Play Console.
+ * (ios/App/Products.storekit). Add 'android' once the product exists in Google Play Console.
  */
 export const STORE_BILLING_PLATFORMS: readonly string[] = ['ios'];

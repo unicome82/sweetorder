@@ -370,7 +370,7 @@
   - Android: 결제 대기(편의점 결제 등)는 결제가 끝난 뒤 넣는다. 넣은 뒤 소비(consume) 처리해서 다시 살 수 있게 한다.
   - 지금은 iOS만 스토어 결제를 쓰고(`STORE_BILLING_PLATFORMS`), Android는 Play Console에 상품을 만든 뒤 켠다.
   - 패스 안내 화면 가격은 스토어가 알려 준 현지 가격을 쓰고, 모르면 기존 고정 가격(₩1,900 / $1.99)을 쓴다.
-- iOS StoreKit 테스트: `ios/App/SweetOrder.storekit`(₩1,900, 한국 스토어)을 공유 스킴 `App.xcscheme`에 연결했다. Xcode에서 실행하면 계정 없이 시뮬레이터에서 구매 창이 뜬다.
+- iOS StoreKit 테스트 파일을 공유 스킴 `App.xcscheme`에 연결했다. Xcode에서 실행하면 계정 없이 시뮬레이터에서 구매 창이 뜬다(파일은 아래 "구매 실패 안내 · StoreKit 경로" 참고).
 - `FAKE_MONETIZATION_FOR_TESTING`은 이제 설정 화면의 패스 테스트 스위치만 켜고 끈다. 앱의 광고 · 결제는 위 설정을 따른다.
 - 확인: lint · 테스트(결제 테스트 3개 추가) · 빌드 통과, iOS 시뮬레이터용 빌드 성공.
 - 스토어 등록 문구와 설문 답변 초안: `docs/Store_Listing.md`.
@@ -378,6 +378,9 @@
 ### 구매 실패 안내 · StoreKit 경로 (2026-12-01)
 
 - 구매 결과를 성공 · 취소 · 승인 대기 · 실패로 나눴다(`PurchaseResult`). 취소는 조용히 넘어가고, 실패와 승인 대기는 안내 창을 띄운다(`PurchaseNoticeDialog`). 스토어가 준 오류 문구(영어, 상품 ID 포함)는 테스트 설정 `FAKE_MONETIZATION_FOR_TESTING`이 켜져 있을 때만 작게 보여 준다. 출시 빌드의 사용자에게는 제목과 안내 문장만 보인다.
-- 공유 스킴의 StoreKit 파일 경로는 `App.xcodeproj` 안쪽 기준이라 `../../SweetOrder.storekit`이어야 한다(`../`로는 "can't be found").
-- 시뮬레이터에서 광고(Google 테스트 광고)는 뜨는 것을 확인했다. 패스 구매 창은 아직 안 떴다. 원인은 확인 중이다.
+- StoreKit 테스트 파일: 손으로 만든 `SweetOrder.storekit`은 Xcode 26이 상품을 읽지 못했다("Cannot find product for id"). Xcode에서 새로 만든 `ios/App/Products.storekit`(정책 `appPolicies`와 설정 항목이 더 있는 형식)에 상품을 넣자 동작했다. 손으로 만든 파일은 지웠다.
+  - 파일은 Xcode 프로젝트에 등록만 하고 앱에는 넣지 않는다. 스킴 경로는 Xcode가 정한 `../../Products.storekit`.
+  - 스토어는 Xcode 기본값인 미국(USA, $1.99)으로 둔다. 손으로 만든 파일의 한국 스토어 설정도 실패 원인 후보라서 바꾸지 않았다. 원화로 보려면 Xcode에서 파일을 열고 **Editor → Default Storefront**로 바꾼다.
+  - Ask to Buy, 실패 테스트도 Xcode **Editor** 메뉴에서 켜고 끈다. 끝나면 반드시 끈다.
+- 시뮬레이터 확인: 광고(Google 테스트 광고), 패스 구매(연속 구매 시 아이템이 쌓임), 실패 안내 창. Xcode로 실행할 때 디버거(Debug executable)를 켜야 StoreKit 파일이 적용된다.
 - 이 맥(Intel, 8GB)의 시뮬레이터는 매우 느려 속도 확인에 쓸 수 없다. 속도는 실기기로 본다.
