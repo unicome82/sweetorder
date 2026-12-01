@@ -289,6 +289,14 @@ let musicRouted = false;
 let musicHeld = false;
 let musicHoldTimer: ReturnType<typeof setTimeout> | undefined;
 const MUSIC_HOLD_MAX_MS = 1000;
+/** Pauses native music while the effects engine starts (iOS won't start it during native playback), at most a second. */
+function holdMusic() {
+  if (!music || musicRouted) return;
+  musicHeld = true;
+  if (!music.paused) music.pause();
+  clearTimeout(musicHoldTimer);
+  musicHoldTimer = setTimeout(releaseMusic, MUSIC_HOLD_MAX_MS);
+}
 function releaseMusic() {
   clearTimeout(musicHoldTimer);
   if (!musicHeld) return;
@@ -421,6 +429,9 @@ let resumeStartedAt = 0;
 let musicTimer: ReturnType<typeof setTimeout> | undefined;
 let musicResume: { scene: MusicScene; time: number } | undefined;
 let listening = false;
+// iOS: leaving while native music plays leaves the effects engine reporting "running" on return but silent (seen in
+// the app, 2026-12-01). Such an engine is replaced at the first tap after returning.
+let rebuildOnReturn = false;
 // Whether the fade-in has run for the current waking; reset when hidden or rebuilt.
 let awake = false;
 
@@ -455,6 +466,7 @@ function tryResume() {
 }
 
 function onHide() {
+  if (isIOS && music && !musicRouted && !music.paused) rebuildOnReturn = true;
   awake = false;
   if (audio && wake) {
     const now = audio.currentTime;
@@ -473,6 +485,9 @@ function onHide() {
 function onVisibility() {
   if (document.hidden) { onHide(); return; }
   if (!audio) { syncMusic(); return; }
+  // Music left playing would start again at once and keep iOS from waking the effects engine (effects then stay
+  // silent until the app is paused and left again): wake the engine first, the music follows (see releaseMusic).
+  if (isIOS && audio.state !== 'running') holdMusic();
   if (audio.state === 'running') fadeIn();
   // Bring the same context back without a tap. Safari may refuse or never answer: then the next tap's unlockSound
   // retries, or builds a new context once this one has been stuck for RESUME_TIMEOUT_MS.
@@ -556,16 +571,13 @@ export function unlockSound() {
     // inside this tap so the new one is allowed to start.
     const stuck = audio && audio.state !== 'running'
       && (audio.state === 'closed' || !resuming || performance.now() - resumeStartedAt > RESUME_TIMEOUT_MS);
-    if (stuck) teardown();
+    const silenced = audio && rebuildOnReturn && !document.hidden;
+    if (!document.hidden) rebuildOnReturn = false;
+    if (stuck || silenced) teardown();
     const fresh = !audio;
     // Back from the background on iOS, the music already plays again: pause it while the new context starts, and
     // carry on once it runs (or after a second at most).
-    if (fresh && music && !musicRouted && !music.paused) {
-      musicHeld = true;
-      music.pause();
-      clearTimeout(musicHoldTimer);
-      musicHoldTimer = setTimeout(releaseMusic, MUSIC_HOLD_MAX_MS);
-    }
+    if (fresh && music && !musicRouted && !music.paused) holdMusic();
     if (!audio) createAudio();
     if (!audio) return;
     tryResume();
