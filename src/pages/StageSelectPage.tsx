@@ -116,8 +116,9 @@ export function StageSelectPage({ onGame, stars, hearts, spareHearts, heartsFast
             </button>;
           })}
         </div>
-        <img className="stage-end-ribbon" src={ribbon} width={400} height={239} alt="" draggable={false}
-          style={{ marginBottom: Math.max(36, endPadding) }} />
+        <div className="stage-end-ribbon" style={{ marginBottom: Math.max(36, endPadding) }}>
+          <img src={ribbon} width={400} height={239} alt="" draggable={false} />
+        </div>
       </div>
       {optionCount > JUMP_SIZE && <div className="stage-jump">
         <button type="button" data-repeat-tap className="stage-jump-button" disabled={upTarget === undefined}
