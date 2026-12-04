@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import rewardStar from '../assets/game/reward-star.webp';
+import { Icon } from '../components/Icon';
 import { StageDifficultyRibbon } from '../components/StageDifficultyRibbon';
 import { practiceStage, STAGE_COUNT, stageDifficulty } from '../game/stages';
 import { unlockedThrough } from '../game/session';
@@ -110,7 +111,7 @@ export function StageSelectPage({ onGame, stars, hearts, spareHearts, heartsFast
                 : unlocked && relaxed ? <span className="stage-clear-label" lang="en" aria-hidden="true">Clear</span>
                 : unlocked ? <span className="stage-stars" aria-hidden="true">
                 {[0, 1, 2].map(index => <span key={index} className={index < score ? undefined : 'star--unearned'}><img src={rewardStar} alt="" draggable={false} /></span>)}
-              </span> : null}
+              </span> : <span className="stage-lock" aria-hidden="true"><Icon name="lock" /></span>}
             </button>;
           })}
         </div>
