@@ -1,6 +1,5 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import rewardStar from '../assets/game/reward-star.webp';
-import comingDesserts from '../assets/game/clear-desserts.webp';
 import { StageDifficultyRibbon } from '../components/StageDifficultyRibbon';
 import { Icon } from '../components/Icon';
 import { practiceStage, STAGE_COUNT, stageDifficulty } from '../game/stages';
@@ -39,7 +38,7 @@ export function StageSelectPage({ onGame, stars, hearts, spareHearts, heartsFast
   const fullRows = Math.ceil((Math.max(openThrough + LOCKED_PREVIEW, previewEnd) + 1) / columns);
   const optionCount = Math.min(STAGE_COUNT + 1, fullRows * columns);
   const stageRows = Math.ceil(optionCount / columns);
-  // Past the listed stages a covered display case with a "Coming Soon" sign says more are on the way.
+  // Past the listed stages a standing "Coming Soon" sign says more are on the way.
   const comingSoon = optionCount <= STAGE_COUNT;
   const rowCount = stageRows + (comingSoon ? 1 : 0);
   const [comingSoonTaps, setComingSoonTaps] = useState(0);
@@ -124,9 +123,8 @@ export function StageSelectPage({ onGame, stars, hearts, spareHearts, heartsFast
           {comingSoon && lastRow === rowCount && <button type="button" data-repeat-tap key={`coming-soon-${comingSoonTaps}`}
             className={`stage-coming-soon${comingSoonTaps ? ' stage-coming-soon--tapped' : ''}`} aria-label={t.comingSoon}
             onClick={() => setComingSoonTaps(count => count + 1)}>
-            <img className="stage-coming-soon-desserts" src={comingDesserts} alt="" draggable={false} />
-            <span className="stage-coming-soon-cloth" aria-hidden="true" />
             <span className="stage-coming-soon-sign" lang="en" aria-hidden="true">Coming Soon</span>
+            <span className="stage-coming-soon-posts" aria-hidden="true" />
             <span className="stage-coming-soon-sparkle" aria-hidden="true" />
           </button>}
         </div>
