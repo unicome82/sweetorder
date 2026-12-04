@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import rewardStar from '../assets/game/reward-star.webp';
+import comingDesserts from '../assets/game/clear-desserts.webp';
 import { StageDifficultyRibbon } from '../components/StageDifficultyRibbon';
 import { Icon } from '../components/Icon';
 import { practiceStage, STAGE_COUNT, stageDifficulty } from '../game/stages';
@@ -15,6 +16,7 @@ const columns = 3;
 const rowHeight = 146;
 const overscan = 2;
 // Locked stages listed past the last open one, as a short preview of what comes next.
+// The preview grows by up to two so the last row of stages is always full.
 const LOCKED_PREVIEW = 12;
 // The jump buttons move between stages 1, 501, 1001, … so long lists stay quick to cross.
 const JUMP_SIZE = 500;
@@ -34,8 +36,13 @@ export function StageSelectPage({ onGame, stars, hearts, spareHearts, heartsFast
   // Practice first, then stage ids up to the preview; tiles need only the id, so no stage data loads here.
   // Playtest stages stay in the list even when they lie beyond the preview.
   const previewEnd = FEATURE_PREVIEW_FOR_TESTING ? Math.max(0, ...FEATURE_PREVIEW_STAGES) : 0;
-  const optionCount = Math.min(STAGE_COUNT, Math.max(openThrough + LOCKED_PREVIEW, previewEnd)) + 1;
-  const rowCount = Math.ceil(optionCount / columns);
+  const fullRows = Math.ceil((Math.max(openThrough + LOCKED_PREVIEW, previewEnd) + 1) / columns);
+  const optionCount = Math.min(STAGE_COUNT + 1, fullRows * columns);
+  const stageRows = Math.ceil(optionCount / columns);
+  // Past the listed stages a covered display case with a "Coming Soon" sign says more are on the way.
+  const comingSoon = optionCount <= STAGE_COUNT;
+  const rowCount = stageRows + (comingSoon ? 1 : 0);
+  const [comingSoonTaps, setComingSoonTaps] = useState(0);
   const currentRow = Math.floor(currentStage / columns);
   const scrollArea = useRef<HTMLDivElement>(null);
   const [restoreTo] = useState(savedScrollTop);
@@ -86,7 +93,7 @@ export function StageSelectPage({ onGame, stars, hearts, spareHearts, heartsFast
         }}>
         <div className="stage-list"
           style={{ gridAutoRows: rowHeight, paddingTop: firstRow * rowHeight, paddingBottom: (rowCount - lastRow) * rowHeight + endPadding }}>
-          {Array.from({ length: Math.min(optionCount, lastRow * columns) - firstRow * columns }, (_, offset) => {
+          {Array.from({ length: Math.max(0, Math.min(optionCount, lastRow * columns) - firstRow * columns) }, (_, offset) => {
             const id = optionId(firstRow * columns + offset);
             const stage = { id, difficulty: id === practiceStage.id ? practiceStage.difficulty : stageDifficulty(id) };
             const practice = id === practiceStage.id;
@@ -114,6 +121,14 @@ export function StageSelectPage({ onGame, stars, hearts, spareHearts, heartsFast
               </span> : <span className="stage-lock"><Icon name="lock" /></span>}
             </button>;
           })}
+          {comingSoon && lastRow === rowCount && <button type="button" data-repeat-tap key={`coming-soon-${comingSoonTaps}`}
+            className={`stage-coming-soon${comingSoonTaps ? ' stage-coming-soon--tapped' : ''}`} aria-label={t.comingSoon}
+            onClick={() => setComingSoonTaps(count => count + 1)}>
+            <img className="stage-coming-soon-desserts" src={comingDesserts} alt="" draggable={false} />
+            <span className="stage-coming-soon-cloth" aria-hidden="true" />
+            <span className="stage-coming-soon-sign" lang="en" aria-hidden="true">Coming Soon</span>
+            <span className="stage-coming-soon-sparkle" aria-hidden="true" />
+          </button>}
         </div>
       </div>
       {optionCount > JUMP_SIZE && <div className="stage-jump">
