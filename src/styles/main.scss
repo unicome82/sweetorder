@@ -232,6 +232,12 @@ html, body { height: 100%; overflow: hidden; }
   margin: 0 auto;
   padding-inline: max(15px, 5%, env(safe-area-inset-left), env(safe-area-inset-right));
 }
+.stage-end-ribbon {
+  display: block;
+  width: min(46%, 180px);
+  height: auto;
+  margin-inline: auto;
+}
 .stage-navigation {
   position: absolute;
   z-index: 5;

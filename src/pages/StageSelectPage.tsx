@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef, useState } from 'react';
+import ribbon from '../assets/game/popup-ribbon.webp';
 import rewardStar from '../assets/game/reward-star.webp';
 import { StageDifficultyRibbon } from '../components/StageDifficultyRibbon';
 import { Icon } from '../components/Icon';
@@ -85,7 +86,7 @@ export function StageSelectPage({ onGame, stars, hearts, spareHearts, heartsFast
           setViewport({ top: event.currentTarget.scrollTop, height: event.currentTarget.clientHeight });
         }}>
         <div className="stage-list"
-          style={{ gridAutoRows: rowHeight, paddingTop: firstRow * rowHeight, paddingBottom: (rowCount - lastRow) * rowHeight + endPadding }}>
+          style={{ gridAutoRows: rowHeight, paddingTop: firstRow * rowHeight, paddingBottom: (rowCount - lastRow) * rowHeight }}>
           {Array.from({ length: Math.min(optionCount, lastRow * columns) - firstRow * columns }, (_, offset) => {
             const id = optionId(firstRow * columns + offset);
             const stage = { id, difficulty: id === practiceStage.id ? practiceStage.difficulty : stageDifficulty(id) };
@@ -115,6 +116,8 @@ export function StageSelectPage({ onGame, stars, hearts, spareHearts, heartsFast
             </button>;
           })}
         </div>
+        <img className="stage-end-ribbon" src={ribbon} width={400} height={239} alt="" draggable={false}
+          style={{ marginBottom: Math.max(36, endPadding) }} />
       </div>
       {optionCount > JUMP_SIZE && <div className="stage-jump">
         <button type="button" data-repeat-tap className="stage-jump-button" disabled={upTarget === undefined}
