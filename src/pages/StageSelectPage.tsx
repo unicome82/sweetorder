@@ -64,6 +64,8 @@ export function StageSelectPage({ onGame, stars, hearts, spareHearts, heartsFast
   }, []);
 
   const endPadding = Math.max(0, (viewport.height - rowHeight) / 2);
+  // Room below the last row lets it scroll up to the middle; with the "Coming Soon" sign last, the list stops at the sign.
+  const bottomPadding = comingSoon ? 0 : endPadding;
   // Option indexes equal stage ids (practice is 0), so the top row tells which stages are in view.
   const topRow = Math.floor(viewport.top / rowHeight);
   const firstShown = topRow * columns;
@@ -91,7 +93,7 @@ export function StageSelectPage({ onGame, stars, hearts, spareHearts, heartsFast
           setViewport({ top: event.currentTarget.scrollTop, height: event.currentTarget.clientHeight });
         }}>
         <div className="stage-list"
-          style={{ gridAutoRows: rowHeight, paddingTop: firstRow * rowHeight, paddingBottom: (rowCount - lastRow) * rowHeight + endPadding }}>
+          style={{ gridAutoRows: rowHeight, paddingTop: firstRow * rowHeight, paddingBottom: (rowCount - lastRow) * rowHeight + bottomPadding }}>
           {Array.from({ length: Math.max(0, Math.min(optionCount, lastRow * columns) - firstRow * columns) }, (_, offset) => {
             const id = optionId(firstRow * columns + offset);
             const stage = { id, difficulty: id === practiceStage.id ? practiceStage.difficulty : stageDifficulty(id) };

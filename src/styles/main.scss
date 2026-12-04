@@ -314,8 +314,9 @@ html, body { height: 100%; overflow: hidden; }
   justify-self: center;
   display: grid;
   justify-items: center;
-  align-content: center;
-  margin-block: 13px;
+  // The sign sits at the bottom of its row, just above the list's faded lower edge, so the list ends at its posts.
+  align-content: end;
+  margin-block: 13px 34px;
   padding: 0;
   border: 0;
   background: none;
