@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import rewardStar from '../assets/game/reward-star.webp';
-import { Icon } from '../components/Icon';
 import { StageDifficultyRibbon } from '../components/StageDifficultyRibbon';
+import { Icon } from '../components/Icon';
 import { practiceStage, STAGE_COUNT, stageDifficulty } from '../game/stages';
 import { unlockedThrough } from '../game/session';
 import { useMessages } from '../i18n/language';
@@ -12,7 +12,7 @@ import { BONUS_AT_STAGE_00_FOR_TESTING, FEATURE_PREVIEW_FOR_TESTING, FEATURE_PRE
 import type { Hearts } from '../game/hearts';
 
 const columns = 3;
-const rowHeight = 112;
+const rowHeight = 146;
 const overscan = 2;
 // Locked stages listed past the last open one, as a short preview of what comes next.
 const LOCKED_PREVIEW = 12;
@@ -98,7 +98,7 @@ export function StageSelectPage({ onGame, stars, hearts, spareHearts, heartsFast
             // timed mode shows the best stars from timed play.
             const plain = relaxed && unlocked && !practice && !cleared;
             const description = !unlocked ? t.locked : relaxed ? (cleared ? t.cleared : t.available) : score ? t.starsCount(score) : t.available;
-            return <button type="button" key={stage.id} className={`stage-option${current ? ' stage-option--next' : ''}`}
+            return <button type="button" key={stage.id} className={`stage-option${current ? ' stage-option--next' : ''}${plain ? ' stage-option--plain' : ''}`}
               aria-current={current ? 'step' : undefined} aria-label={practice ? (BONUS_AT_STAGE_00_FOR_TESTING ? t.bonusTestLabel : t.practiceLabel) : t.stageLabel(stage.id, stage.difficulty ?? '', description)}
               onClick={event => { if (event.timeStamp - shownAt >= ARRIVAL_GUARD_MS) onGame(stage.id); }} disabled={!unlocked}>
               <span className="stage-index" lang="en">
@@ -111,7 +111,7 @@ export function StageSelectPage({ onGame, stars, hearts, spareHearts, heartsFast
                 : unlocked && relaxed ? <span className="stage-clear-label" lang="en" aria-hidden="true">Clear</span>
                 : unlocked ? <span className="stage-stars" aria-hidden="true">
                 {[0, 1, 2].map(index => <span key={index} className={index < score ? undefined : 'star--unearned'}><img src={rewardStar} alt="" draggable={false} /></span>)}
-              </span> : <span className="stage-lock" aria-hidden="true"><Icon name="lock" /></span>}
+              </span> : <span className="stage-lock"><Icon name="lock" /></span>}
             </button>;
           })}
         </div>
