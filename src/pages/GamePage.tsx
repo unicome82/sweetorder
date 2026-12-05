@@ -55,15 +55,14 @@ interface Props {
   canRestart: () => boolean; onOutOfHearts: () => void;
   /** Tray clears owned across attempts, including pass items. */
   trayClearsOwned: number;
-  /** The legacy pass waives ads for per-attempt tray clears. */
+  /** Whether a pass (new or legacy 30-day) is active. */
   passActive: boolean;
-  legacyAdFree: boolean;
   /** Offers the pass; the tray-full popup links to it while a tray clear costs an ad. */
   onShowPass: () => void;
   /** A campaign retry starts the stage afresh through the app, so the pre-start item popup can come first. */
   onRetry: () => void;
 }
-export function GamePage({ state, dispatch, onStages, onNext, settings, canRestart, onOutOfHearts, trayClearsOwned, legacyAdFree, passActive, onRetry, onShowPass }: Props) {
+export function GamePage({ state, dispatch, onStages, onNext, settings, canRestart, onOutOfHearts, trayClearsOwned, passActive, onRetry, onShowPass }: Props) {
   const t = useMessages();
   // The script face has Latin letters only, so the Time's Up title matches its stamp in English.
   const scriptTimeUp = useContext(LanguageContext) === 'en';
@@ -328,9 +327,10 @@ export function GamePage({ state, dispatch, onStages, onNext, settings, canResta
   // Desserts still moving: the tray buttons ignore taps but keep their look, so fast play doesn't make them flicker.
   const trayBusy = !!state.pendingMatchIds?.length || inFlight.size > 0 || returning.size > 0;
   const practice = state.stageId === practiceStage.id;
-  const clearCount = practice || legacyAdFree ? state.trayClearsLeft : trayClearsOwned;
-  // With no owned clears left (and no pass), each clear is paid for with a rewarded ad.
-  const clearNeedsAd = !practice && !legacyAdFree && trayClearsOwned <= 0;
+  // Practice keeps its own single tray clear; elsewhere the badge shows owned plus pass clears.
+  const clearCount = practice ? state.trayClearsLeft : trayClearsOwned;
+  // Owned and pass clears have no per-attempt cap; once both run out, each clear costs a rewarded ad.
+  const clearNeedsAd = !practice && trayClearsOwned <= 0;
   const actAfterAd = useRef(act);
   const adInProgress = useRef(false);
   useLayoutEffect(() => { actAfterAd.current = act; });

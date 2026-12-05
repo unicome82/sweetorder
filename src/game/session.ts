@@ -78,7 +78,7 @@ export const RELAXED_TRAY_CLEARS = 1;
 export const trayClearsPerGame = (relaxed: boolean) => relaxed ? RELAXED_TRAY_CLEARS : TIMED_TRAY_CLEARS_PER_GAME;
 /**
  * Sets up the attempt with all owned tray clears and a capped fallback allowance.
- * A fallback use requires an ad unless a legacy pass covers it.
+ * Owned and pass clears have no cap; a fallback use always requires an ad.
  */
 function withMode(game: GameState, relaxed: boolean, ownedClears: number): GameState {
   if (game.stageId === practiceStage.id) return game;
