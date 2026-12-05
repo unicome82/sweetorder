@@ -53,9 +53,9 @@ interface Props {
   settings: SettingsProps; state: GameState; dispatch: (action: GameAction) => void; onStages: () => void; onNext: () => void;
   /** Whether a heart is available for another attempt; when not, onOutOfHearts runs instead of the restart. */
   canRestart: () => boolean; onOutOfHearts: () => void;
-  /** The player's owned tray clears, shown on the tray-clear badges. */
+  /** Tray clears owned across attempts, including pass items. */
   trayClearsOwned: number;
-  /** Pass holders clear the tray without an ad and without using owned clears. */
+  /** The legacy pass waives ads for per-attempt tray clears. */
   passActive: boolean;
   legacyAdFree: boolean;
   /** Offers the pass; the tray-full popup links to it while a tray clear costs an ad. */
@@ -327,9 +327,8 @@ export function GamePage({ state, dispatch, onStages, onNext, settings, canResta
   const failed = status === 'gameover';
   // Desserts still moving: the tray buttons ignore taps but keep their look, so fast play doesn't make them flicker.
   const trayBusy = !!state.pendingMatchIds?.length || inFlight.size > 0 || returning.size > 0;
-  // Practice keeps its own single tray clear; elsewhere the badges show the owned pool.
   const practice = state.stageId === practiceStage.id;
-  const clearsOwned = practice ? state.trayClearsLeft : trayClearsOwned;
+  const clearCount = practice || legacyAdFree ? state.trayClearsLeft : trayClearsOwned;
   // With no owned clears left (and no pass), each clear is paid for with a rewarded ad.
   const clearNeedsAd = !practice && !legacyAdFree && trayClearsOwned <= 0;
   const actAfterAd = useRef(act);
@@ -587,7 +586,7 @@ export function GamePage({ state, dispatch, onStages, onNext, settings, canResta
     </section>}
     {(boardVisible || waitingForGoodbye || waitingForTimeUp) && <div className="game-board">
     <OrderBoard key={round} orders={shownOrders} stageId={state.stageId} onOrderReady={onOrderReady} />
-    <DonutTray inFlight={inFlight} donuts={state.tray} capacity={state.trayCapacity} difficulty={stage.difficulty} clearsLeft={state.trayClearsLeft} owned={clearsOwned} needsAd={clearNeedsAd}
+    <DonutTray inFlight={inFlight} donuts={state.tray} capacity={state.trayCapacity} difficulty={stage.difficulty} clearsLeft={state.trayClearsLeft} clearCount={clearCount} needsAd={clearNeedsAd}
       busy={trayBusy}
       canClear={playing && !timeUp && !waitingForGoodbye && state.tray.length > 0}
       onClear={onTrayClear}
@@ -607,10 +606,10 @@ export function GamePage({ state, dispatch, onStages, onNext, settings, canResta
       <img className="popup-cat" src={popupCat} alt="" draggable={false} />
       <h2 id="tray-full-heading">{resultTitles.blocked}</h2>
       <div className="result-actions">
-        {state.trayClearsLeft > 0 && <button type="button" data-sfx="none" className="primary-button popup-primary-button tray-clear-button" onClick={requestTrayClear} aria-label={clearNeedsAd ? t.clearTrayAdLabel : t.clearTrayLabel(clearsOwned)}>
+        {state.trayClearsLeft > 0 && <button type="button" data-sfx="none" className="primary-button popup-primary-button tray-clear-button" onClick={requestTrayClear} aria-label={clearNeedsAd ? t.clearTrayAdLabel : t.clearTrayLabel(clearCount)}>
           <ItemButtonIcon item="trayClear" />{t.clearTray} {clearNeedsAd
             ? <span className="ad-badge" lang="en" aria-hidden="true">AD</span>
-            : <span className="tray-clear-count" aria-hidden="true">{clearsOwned}</span>}
+            : <span className="tray-clear-count" aria-hidden="true">{clearCount}</span>}
         </button>}
         {(!!quickOrders || quickNeedsAd) && <button type="button" data-sfx="none" className="primary-button popup-primary-button quick-order-button" onClick={requestQuickOrder}
           disabled={!canQuickOrder(state, quickNeedsAd)} aria-label={quickNeedsAd ? t.quickOrderAdLabel : t.quickOrderLabel(quickOrders ?? 0)}>
